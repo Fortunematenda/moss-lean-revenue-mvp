@@ -1,3 +1,8 @@
 # Shared
 
-Shared utilities, middleware, types, and constants used across the API application.
+Shared utilities, response helpers, and types used across all API modules.
+
+## Files
+
+- `api-response.ts` — standard success response wrapper
+- `api-error.ts` — standard error response wrapper
