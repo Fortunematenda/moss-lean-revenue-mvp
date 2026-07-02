@@ -36,9 +36,8 @@ export default function DocumentList({ refreshKey, onView }: Props) {
     setError(null);
     try {
       const res = await listRepositoryDocuments(activeFilters);
-      const data = res.data ?? (res as unknown as typeof res.data);
-      const list = (data as { documents?: RepositoryDocumentMetadata[] })?.documents ?? [];
-      const count = (data as { total?: number })?.total ?? list.length;
+      const list = res.data?.documents ?? [];
+      const count = res.data?.total ?? list.length;
       setDocs(list);
       setTotal(count);
     } catch (err: unknown) {

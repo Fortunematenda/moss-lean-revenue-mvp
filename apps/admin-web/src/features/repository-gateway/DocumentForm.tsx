@@ -66,22 +66,32 @@ export default function DocumentForm({ onSuccess }: Props) {
 
     try {
       const res = await createRepositoryDocument(payload);
-      const data = res.data ?? (res as unknown as typeof res.data);
+      const inner = res.data;
       setSuccess({
-        message: (data as { message?: string })?.message ?? 'Document submitted successfully.',
-        documentId: (data as { document?: { documentId?: string } })?.document?.documentId,
-        storagePath: (data as { document?: { storagePath?: string | null } })?.document?.storagePath,
+        message: inner?.message ?? 'Document submitted successfully.',
+        documentId: inner?.document?.documentId,
+        storagePath: inner?.document?.storagePath ?? null,
       });
       onSuccess();
     } catch (err: unknown) {
-      const raw = err as { status?: number; body?: { message?: string; error?: { errors?: string[] }; data?: { errors?: string[] } } };
+      // NestJS BadRequestException with object payload produces:
+      // { statusCode: 400, message: { message: "...", errors: [...] } }
+      const raw = err as {
+        status?: number;
+        body?: {
+          statusCode?: number;
+          message?: string | { message?: string; errors?: string[] };
+          errors?: string[];
+        };
+      };
       if (raw?.body) {
-        const errs: string[] =
-          raw.body?.error?.errors ??
-          raw.body?.data?.errors ??
-          [];
+        const msg = raw.body.message;
+        const inner = typeof msg === 'object' ? msg : null;
+        const topErrors: string[] = Array.isArray(raw.body.errors) ? raw.body.errors : [];
+        const innerErrors: string[] = Array.isArray(inner?.errors) ? (inner!.errors as string[]) : [];
+        const errs = innerErrors.length > 0 ? innerErrors : topErrors;
         setError({
-          message: raw.body?.message ?? 'Submission failed.',
+          message: inner?.message ?? (typeof msg === 'string' ? msg : 'Submission failed.'),
           errors: errs.length > 0 ? errs : undefined,
         });
       } else {

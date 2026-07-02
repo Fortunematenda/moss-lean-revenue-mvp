@@ -20,8 +20,7 @@ export default function DocumentDetail({ documentId, onClose }: Props) {
     setError(null);
     getRepositoryDocument(documentId, true)
       .then((res) => {
-        const data = res.data ?? (res as unknown as typeof res.data);
-        const d = (data as { document?: RepositoryDocumentDetail })?.document;
+        const d = res.data?.document;
         if (d) setDoc(d);
         else setError('Document data not found in response.');
       })
