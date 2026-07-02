@@ -8,6 +8,8 @@
 
 ## Prerequisites
 
+> **Windows PowerShell note:** All POST commands use `[System.IO.File]::ReadAllText(..., UTF8)` instead of `Get-Content -Raw`. This ensures special characters (e.g. em-dash `—` in document titles) are encoded correctly. Using `Get-Content -Raw` with `ContentType: application/json` will fail with a JSON parse error.
+
 1. Set environment variables in `.env` at monorepo root:
    ```
    REPOSITORY_STORAGE_ROOT=storage/repository
@@ -63,8 +65,8 @@ Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/governance/
 ## Step 4 — Submit Approved Specification v1
 
 ```powershell
-$payload = Get-Content "docs\repository-gateway\demo-pack\sample-payloads\approved-specification-v1.json" -Raw
-$response = Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/documents" -Method Post -Body $payload -ContentType "application/json"
+$payload = [System.IO.File]::ReadAllText("docs\repository-gateway\demo-pack\sample-payloads\approved-specification-v1.json", [System.Text.Encoding]::UTF8)
+$response = Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/documents" -Method Post -Body $payload -ContentType "application/json; charset=utf-8"
 $response.data
 ```
 
@@ -82,8 +84,8 @@ $response.data
 > Submit before the relationship payload so the target document is in the Master Document Index.
 
 ```powershell
-$payload = Get-Content "docs\repository-gateway\demo-pack\sample-payloads\approved-decision-record-v1.json" -Raw
-$response = Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/documents" -Method Post -Body $payload -ContentType "application/json"
+$payload = [System.IO.File]::ReadAllText("docs\repository-gateway\demo-pack\sample-payloads\approved-decision-record-v1.json", [System.Text.Encoding]::UTF8)
+$response = Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/documents" -Method Post -Body $payload -ContentType "application/json; charset=utf-8"
 $response.data
 ```
 
@@ -97,8 +99,8 @@ $response.data
 ## Step 6 — Submit Specification v2 with Relationship
 
 ```powershell
-$payload = Get-Content "docs\repository-gateway\demo-pack\sample-payloads\approved-specification-with-relationship.json" -Raw
-$response = Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/documents" -Method Post -Body $payload -ContentType "application/json"
+$payload = [System.IO.File]::ReadAllText("docs\repository-gateway\demo-pack\sample-payloads\approved-specification-with-relationship.json", [System.Text.Encoding]::UTF8)
+$response = Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/documents" -Method Post -Body $payload -ContentType "application/json; charset=utf-8"
 $response.data
 ```
 
@@ -114,8 +116,8 @@ $response.data
 ## Step 7 — Submit Draft Document
 
 ```powershell
-$payload = Get-Content "docs\repository-gateway\demo-pack\sample-payloads\draft-document.json" -Raw
-$response = Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/documents" -Method Post -Body $payload -ContentType "application/json"
+$payload = [System.IO.File]::ReadAllText("docs\repository-gateway\demo-pack\sample-payloads\draft-document.json", [System.Text.Encoding]::UTF8)
+$response = Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/documents" -Method Post -Body $payload -ContentType "application/json; charset=utf-8"
 $response.data
 ```
 
