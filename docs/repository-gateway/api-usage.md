@@ -137,6 +137,99 @@ storage/repository/physical-risk/moss/master-document-index/master-document-inde
 
 ---
 
+### Governance — Registry Validation
+
+**Endpoint:** `GET /api/repository-gateway/governance/registry-validation`
+
+Validates the entire Project Registry configuration: project fields, directory sections, allowed sources, allowed file types, and routing rules. Returns a structured report of errors and warnings.
+
+**Example response (passing):**
+```json
+{
+  "success": true,
+  "message": "Registry validation passed",
+  "data": {
+    "valid": true,
+    "errors": [],
+    "warnings": [],
+    "projectCount": 1,
+    "validatedAt": "2026-07-02T20:00:00.000Z"
+  },
+  "timestamp": "2026-07-02T20:00:00.000Z"
+}
+```
+
+**Example response (with issues):**
+```json
+{
+  "success": true,
+  "message": "Registry validation found issues",
+  "data": {
+    "valid": false,
+    "errors": [
+      {
+        "severity": "error",
+        "code": "EMPTY_ALLOWED_SOURCES",
+        "message": "Project \"physical-risk-moss\" has no allowedSources defined.",
+        "projectId": "physical-risk-moss",
+        "field": "allowedSources",
+        "sectionKey": null,
+        "ruleId": null
+      }
+    ],
+    "warnings": [],
+    "projectCount": 1,
+    "validatedAt": "2026-07-02T20:00:00.000Z"
+  }
+}
+```
+
+**Validation rule codes:**
+
+| Code | Severity | Description |
+|------|----------|-------------|
+| `MISSING_PROJECT_ID` | error | projectId is missing |
+| `MISSING_PROJECT_NAME` | error | projectName is missing |
+| `MISSING_CLIENT_NAME` | error | clientName is missing |
+| `INVALID_REPOSITORY_PROVIDER` | error | repositoryProvider is not `local` or `notion` |
+| `MISSING_REPOSITORY_ROOT` | error | repositoryRoot is missing |
+| `MISSING_DEFAULT_TEMPLATE_ID` | error | defaultDirectoryTemplateId is missing |
+| `EMPTY_SECTIONS` | error | No sections defined |
+| `MISSING_SECTION_KEY` | error | Section has no sectionKey |
+| `MISSING_SECTION_DISPLAY_NAME` | error | Section missing displayName |
+| `INVALID_SECTION_ORDER` | error | Section order not a positive integer |
+| `DUPLICATE_SECTION_KEY` | error | Duplicate sectionKey |
+| `DUPLICATE_SECTION_ORDER` | error | Duplicate section order |
+| `INVALID_ACCEPTED_DOCUMENT_TYPES` | error | acceptedDocumentTypes not an array |
+| `MISSING_REQUIRED_SYSTEM_SECTION` | error | `master-document-index` or `version-register` missing |
+| `DISABLED_SECTION` | warning | Section is disabled |
+| `EMPTY_ALLOWED_SOURCES` | error | No allowedSources defined |
+| `DUPLICATE_ALLOWED_SOURCE` | error | Duplicate source entry |
+| `BLANK_ALLOWED_SOURCE` | error | Blank source entry |
+| `NO_RECOMMENDED_SOURCE` | warning | None of the recommended sources present |
+| `EMPTY_ALLOWED_FILE_TYPES` | error | No allowedFileTypes defined |
+| `DUPLICATE_ALLOWED_FILE_TYPE` | error | Duplicate file type entry |
+| `BLANK_ALLOWED_FILE_TYPE` | error | Blank file type entry |
+| `FILE_TYPE_HAS_LEADING_DOT` | error | File type includes leading dot |
+| `MD_NOT_ALLOWED` | warning | `md` not in allowedFileTypes |
+| `MISSING_RULE_ID` | error | Routing rule has no ruleId |
+| `MISSING_RULE_NAME` | error | Routing rule missing ruleName |
+| `INVALID_RULE_PRIORITY` | error | Rule priority not a positive integer |
+| `MISSING_DESTINATION_SECTION_KEY` | error | Rule missing destinationSectionKey |
+| `UNKNOWN_DESTINATION_SECTION` | error | destinationSectionKey not found |
+| `DESTINATION_SECTION_DISABLED` | error | Destination section is disabled |
+| `DUPLICATE_RULE_ID` | error | Duplicate ruleId |
+| `DUPLICATE_RULE_PRIORITY` | warning | Duplicate rule priority |
+| `EMPTY_RULE_MATCH` | error | Rule match has no criteria |
+| `RULE_SOURCE_NOT_ALLOWED` | error | match.sourcePlatform not in allowedSources |
+| `RULE_FILE_TYPE_NOT_ALLOWED` | error | match.fileType not in allowedFileTypes |
+
+- No authentication required.
+- This endpoint is for backend/manual verification only.
+- App startup is not blocked by validation results.
+
+---
+
 ### Audit Log
 
 Every submission records audit events regardless of status. Approved submissions record the full pipeline. Draft/review submissions record skipped-storage events. Failures and conflicts are also audited and the original error is still thrown.

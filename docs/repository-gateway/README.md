@@ -84,11 +84,14 @@ Repository Gateway v1 is designed as the foundation for:
 | Version Register JSON + Markdown | ✅ Complete |
 | Document Relationships JSON + Markdown (optional) | ✅ Complete |
 | Audit Log JSON + Markdown (all pipeline events) | ✅ Complete |
+| Source, File-Type and Routing Rule Governance validation | ✅ Complete |
+| `GET /governance/registry-validation` endpoint | ✅ Complete |
 | List stored approved documents | ✅ Complete |
 | Filter documents (10 filter fields) | ✅ Complete |
 | Retrieve document by `documentId` | ✅ Complete |
 | Retrieve document with `includeContent=true` | ✅ Complete |
 | Storage root via `REPOSITORY_STORAGE_ROOT` env | ✅ Complete |
+| Project Registry Admin UI | ⏳ Planned |
 | Notion integration | ⏳ Planned |
 | PostgreSQL persistence | ⏳ Deferred |
 | Authentication / authorisation | ⏳ Deferred |

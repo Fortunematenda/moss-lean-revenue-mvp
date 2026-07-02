@@ -101,7 +101,21 @@ storage/repository/physical-risk/moss/audit-log/audit-log.md
 
 ---
 
-## 3. Submit a Second Approved Version
+## 3. Check Registry Governance Validation
+
+```bash
+curl http://localhost:3000/api/repository-gateway/governance/registry-validation
+```
+
+**Expected (HTTP 200):**
+- `data.valid` = `true`
+- `data.errors` = `[]`
+- `data.projectCount` = `1`
+- `data.validatedAt` present
+
+---
+
+## 4. Submit a Second Approved Version
 
 ```bash
 curl -X POST http://localhost:3000/api/repository-gateway/documents \

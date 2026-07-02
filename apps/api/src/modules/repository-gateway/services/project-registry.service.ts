@@ -105,4 +105,8 @@ export class ProjectRegistryService {
   clearCache(): void {
     this.cache = null;
   }
+
+  getAllProjects(): ProjectConfig[] {
+    return this.load();
+  }
 }

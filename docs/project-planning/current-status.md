@@ -24,7 +24,7 @@
 ## Completed: Repository Gateway v2 — RFP-001 Routing-Aware Submission
 
 **Branch:** `feature/repository-gateway-v2-routing-aware-submission`
-**Tests:** 365 passing
+**Tests:** 412 passing
 **Build:** Clean
 
 ### What It Does
@@ -59,6 +59,11 @@
   - Draft/review: `document_received` → `metadata_validated` → `draft_or_review_skipped_storage` → `submission_completed`
   - Failures audited and original errors rethrown
 - API response includes `auditLogged: true` and `auditLogPath`
+- Validates Project Registry configuration on demand via `ProjectRegistryValidationService`:
+  - 36 validation rule codes across 5 categories
+  - Detects: missing fields, invalid providers, empty/duplicate sections, missing system sections, duplicate sources/file types, routing rule cross-reference errors
+  - `GET /api/repository-gateway/governance/registry-validation` endpoint (no auth, backend/manual only)
+  - App startup not blocked; live submission pipeline unchanged
 - Supported relationship types: `references`, `depends_on`, `supersedes`, `related_to`, `implements`, `governs`, `supports`, `derives_from`, `records_decision_for`, `documents_change_for`
 - Admin Web UI at `http://localhost:3001` (backward compatible — no new required fields, `relationships` is optional)
 - Notion integration: **not connected** — local file storage only
@@ -75,6 +80,7 @@
 | Phase 5 | Version Register | ✅ Complete |
 | Phase 6 | Document Relationships | ✅ Complete |
 | Phase 7 | Audit Log | ✅ Complete |
+| Phase 8 | Source, File-Type and Routing Rule Governance | ✅ Complete |
 
 ### How to Run
 

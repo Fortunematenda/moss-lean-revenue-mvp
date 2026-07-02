@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { RepositoryGatewayService } from './repository-gateway.service';
+import { ProjectRegistryValidationService } from './services/project-registry-validation.service';
 import { CreateRepositoryDocumentDto } from './dto/create-repository-document.dto';
 import { UpdateRepositoryDocumentDto } from './dto/update-repository-document.dto';
 import { DocumentFilterDto } from './dto/document-filter.dto';
@@ -7,11 +8,20 @@ import { apiResponse } from '../../shared/api-response';
 
 @Controller('repository-gateway')
 export class RepositoryGatewayController {
-  constructor(private readonly repositoryGatewayService: RepositoryGatewayService) {}
+  constructor(
+    private readonly repositoryGatewayService: RepositoryGatewayService,
+    private readonly validationService: ProjectRegistryValidationService,
+  ) {}
 
   @Get('health')
   health() {
     return apiResponse(this.repositoryGatewayService.health());
+  }
+
+  @Get('governance/registry-validation')
+  validateRegistry() {
+    const result = this.validationService.validateRegistry();
+    return apiResponse(result, result.valid ? 'Registry validation passed' : 'Registry validation found issues');
   }
 
   @Post('documents')

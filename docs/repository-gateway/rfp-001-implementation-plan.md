@@ -2,7 +2,7 @@
 
 **Document:** rfp-001-implementation-plan.md
 **RFP Reference:** RFP-001 Multi-Project Repository Import Gateway v1.1
-**Status:** Phases 1–7 complete. Phases 8–10 planned.
+**Status:** Phases 1–8 complete. Phases 9–10 planned.
 
 ---
 
@@ -129,7 +129,13 @@ apps/api/src/modules/repository-gateway/
 
 ---
 
-## Phase 8 — Routing Engine Deep Integration
+## Phase 8 — Source, File-Type and Routing Rule Governance ✅ Complete
+
+`ProjectRegistryValidationService` implemented. Validates the entire Project Registry configuration on demand. Covers 36 validation rule codes across 5 categories: project-level fields, directory sections, allowed sources, allowed file types, and routing rules. Issues classified as `error` or `warning`. Required system sections (`master-document-index`, `version-register`) enforced. Routing rule cross-references verified against sections, allowedSources, and allowedFileTypes. New endpoint `GET /api/repository-gateway/governance/registry-validation` returns full `ProjectRegistryValidationResult`. App startup not blocked. Live submission pipeline unchanged. Notion not connected.
+
+---
+
+## Phase 9 — Routing Engine Deep Integration
 
 ### Purpose
 Further deepen the routing engine with support for: which project it belongs to, which section within that project, which repository provider, and what the final storage path should be.

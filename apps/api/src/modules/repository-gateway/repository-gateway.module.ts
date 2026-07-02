@@ -8,10 +8,11 @@ import { MasterDocumentIndexService } from './services/master-document-index.ser
 import { VersionRegisterService } from './services/version-register.service';
 import { DocumentRelationshipsService } from './services/document-relationships.service';
 import { AuditLogService } from './services/audit-log.service';
+import { ProjectRegistryValidationService } from './services/project-registry-validation.service';
 
 @Module({
   controllers: [RepositoryGatewayController],
-  providers: [RepositoryGatewayService, RepositoryStorageService, ProjectRegistryService, RepositoryRoutingService, MasterDocumentIndexService, VersionRegisterService, DocumentRelationshipsService, AuditLogService],
-  exports: [RepositoryGatewayService, ProjectRegistryService, RepositoryRoutingService, MasterDocumentIndexService, VersionRegisterService, DocumentRelationshipsService, AuditLogService],
+  providers: [RepositoryGatewayService, RepositoryStorageService, ProjectRegistryService, RepositoryRoutingService, MasterDocumentIndexService, VersionRegisterService, DocumentRelationshipsService, AuditLogService, ProjectRegistryValidationService],
+  exports: [RepositoryGatewayService, ProjectRegistryService, RepositoryRoutingService, MasterDocumentIndexService, VersionRegisterService, DocumentRelationshipsService, AuditLogService, ProjectRegistryValidationService],
 })
 export class RepositoryGatewayModule {}
