@@ -21,7 +21,12 @@ export default function RepositoryGatewayPage() {
         <span className={styles.brand}>
           <span className={styles.brandAccent}>MOSS</span> Admin
         </span>
-        <span className={styles.topBarRight}>Repository Gateway v1</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+          <span className={styles.topBarRight}>Repository Gateway v1</span>
+          <a href="/governance" style={{ fontSize: '0.8rem', color: '#60a5fa', textDecoration: 'none', fontWeight: 500 }}>
+            Governance Dashboard →
+          </a>
+        </div>
       </nav>
 
       <div className={styles.pageHeader}>

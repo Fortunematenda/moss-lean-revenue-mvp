@@ -6,6 +6,14 @@ import type {
   GetDocumentResponse,
   ListDocumentsResponse,
 } from '@/features/repository-gateway/types';
+import type {
+  AuditLog,
+  DocumentRelationshipsRegister,
+  MasterDocumentIndex,
+  ProjectConfig,
+  RegistryValidationResult,
+  VersionRegister,
+} from '@/features/repository-gateway/governance-types';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api';
 
@@ -85,3 +93,55 @@ export async function getRepositoryDocument(
   if (!res.ok) throw new Error(json.message ?? json.error ?? `HTTP ${res.status}`);
   return json as ApiResponse<GetDocumentResponse>;
 }
+
+const GW = `${API_BASE}/repository-gateway`;
+
+export async function getGovernanceProjects(): Promise<{ projects: ProjectConfig[]; projectCount: number }> {
+  return apiFetch<{ projects: ProjectConfig[]; projectCount: number }>('/repository-gateway/governance/projects');
+}
+
+export async function getRegistryValidation(): Promise<RegistryValidationResult> {
+  return apiFetch<RegistryValidationResult>('/repository-gateway/governance/registry-validation');
+}
+
+export async function getMasterDocumentIndex(projectId: string): Promise<{ index: MasterDocumentIndex; path: string }> {
+  return apiFetch<{ index: MasterDocumentIndex; path: string }>(
+    `/repository-gateway/governance/projects/${encodeURIComponent(projectId)}/master-document-index`,
+  );
+}
+
+export async function getVersionRegister(projectId: string): Promise<{ register: VersionRegister; path: string }> {
+  return apiFetch<{ register: VersionRegister; path: string }>(
+    `/repository-gateway/governance/projects/${encodeURIComponent(projectId)}/version-register`,
+  );
+}
+
+export async function getDocumentRelationships(
+  projectId: string,
+  filters?: { sourceDocumentCode?: string; targetDocumentCode?: string; relationshipType?: string },
+): Promise<{ register: DocumentRelationshipsRegister; path: string; totalRelationships: number }> {
+  const params = new URLSearchParams();
+  if (filters?.sourceDocumentCode) params.set('sourceDocumentCode', filters.sourceDocumentCode);
+  if (filters?.targetDocumentCode) params.set('targetDocumentCode', filters.targetDocumentCode);
+  if (filters?.relationshipType) params.set('relationshipType', filters.relationshipType);
+  const qs = params.toString() ? `?${params.toString()}` : '';
+  return apiFetch<{ register: DocumentRelationshipsRegister; path: string; totalRelationships: number }>(
+    `/repository-gateway/governance/projects/${encodeURIComponent(projectId)}/document-relationships${qs}`,
+  );
+}
+
+export async function getAuditLog(
+  projectId: string,
+  filters?: { eventType?: string; eventStatus?: string; documentCode?: string },
+): Promise<{ auditLog: AuditLog; path: string; totalEvents: number }> {
+  const params = new URLSearchParams();
+  if (filters?.eventType) params.set('eventType', filters.eventType);
+  if (filters?.eventStatus) params.set('eventStatus', filters.eventStatus);
+  if (filters?.documentCode) params.set('documentCode', filters.documentCode);
+  const qs = params.toString() ? `?${params.toString()}` : '';
+  return apiFetch<{ auditLog: AuditLog; path: string; totalEvents: number }>(
+    `/repository-gateway/governance/projects/${encodeURIComponent(projectId)}/audit-log${qs}`,
+  );
+}
+
+export { GW };

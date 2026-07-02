@@ -75,8 +75,17 @@ export interface ApiResponse<T> {
 
 export interface CreateDocumentResponse {
   message: string;
-  document: RepositoryDocumentMetadata & { documentId?: string };
+  document: RepositoryDocumentMetadata & { documentId?: string; id?: string };
   storedFiles?: { documentPath: string; metadataPath: string };
+  indexUpdated?: boolean;
+  masterDocumentIndexPath?: string;
+  versionRegisterUpdated?: boolean;
+  versionRegisterPath?: string;
+  relationshipsUpdated?: boolean;
+  documentRelationshipsPath?: string;
+  relationshipCount?: number;
+  auditLogged?: boolean;
+  auditLogPath?: string;
 }
 
 export interface ListDocumentsResponse {
