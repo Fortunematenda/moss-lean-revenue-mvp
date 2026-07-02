@@ -26,7 +26,6 @@ const REQUIRED_FIELDS: (keyof CreateRepositoryDocumentDto)[] = [
   'sourcePlatform',
   'createdBy',
   'dateCreated',
-  'tags',
   'summary',
 ];
 
@@ -36,14 +35,13 @@ export function validateRequiredMetadata(
   const errors: string[] = [];
   for (const field of REQUIRED_FIELDS) {
     const value = dto[field];
-    const isEmpty =
-      value === undefined ||
-      value === null ||
-      value === '' ||
-      (Array.isArray(value) && value.length === 0);
+    const isEmpty = value === undefined || value === null || value === '';
     if (isEmpty) {
       errors.push(`${field} is required`);
     }
+  }
+  if (!Array.isArray(dto.tags)) {
+    errors.push('tags must be an array (use [] for no tags)');
   }
   return errors;
 }

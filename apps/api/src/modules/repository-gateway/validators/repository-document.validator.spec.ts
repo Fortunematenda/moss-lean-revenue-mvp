@@ -54,10 +54,17 @@ describe('validateRequiredMetadata', () => {
     expect(errors).toContain('summary is required');
   });
 
-  it('returns an error when tags is an empty array', () => {
+  it('accepts an empty tags array (tags are optional content)', () => {
     const dto = { ...baseApprovedDto, tags: [] };
     const errors = validateRequiredMetadata(dto);
-    expect(errors).toContain('tags is required');
+    expect(errors).not.toContain('tags is required');
+    expect(errors).not.toContain('tags must be an array (use [] for no tags)');
+  });
+
+  it('returns an error when tags is not an array', () => {
+    const dto = { ...baseApprovedDto, tags: 'revenue' as unknown as string[] };
+    const errors = validateRequiredMetadata(dto);
+    expect(errors).toContain('tags must be an array (use [] for no tags)');
   });
 });
 
