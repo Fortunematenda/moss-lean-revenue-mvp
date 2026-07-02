@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { createRepositoryDocument } from '@/lib/api';
 import { DEMO_PAYLOADS } from '../demo-payloads';
+import CustomDocumentForm from './CustomDocumentForm';
 import styles from './GovernanceDashboard.module.css';
 
 interface SubmitResult {
@@ -154,6 +155,20 @@ export default function DemoSubmissionTab({ onSubmitSuccess }: Props) {
             </div>
           );
         })}
+      </div>
+
+      {/* ── Custom Document Form ── */}
+      <hr className={styles.divider} style={{ margin: '2rem 0 1.5rem' }} />
+      <div className={styles.card}>
+        <div style={{ marginBottom: '1.25rem' }}>
+          <div className={styles.sectionHeading}>Submit Custom Document</div>
+          <p className={styles.sectionSubheading}>
+            Submit any document through the Repository Gateway. Fill in the fields below,
+            choose a status and document type, and submit. The gateway validates, routes,
+            stores (if approved), and updates all governance records automatically.
+          </p>
+        </div>
+        <CustomDocumentForm onSubmitSuccess={onSubmitSuccess} />
       </div>
     </div>
   );
