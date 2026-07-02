@@ -2,20 +2,18 @@
 
 import { useState } from 'react';
 import OverviewTab from './OverviewTab';
-import ProjectsTab from './ProjectsTab';
 import SubmitDocumentTab from './SubmitDocumentTab';
-import DemoSubmissionTab from './DemoSubmissionTab';
 import DocumentsTab from './DocumentsTab';
 import MasterIndexTab from './MasterIndexTab';
 import VersionRegisterTab from './VersionRegisterTab';
 import RelationshipsTab from './RelationshipsTab';
 import AuditLogTab from './AuditLogTab';
 import ValidationTab from './ValidationTab';
+import DemoSubmissionTab from './DemoSubmissionTab';
 import styles from './GovernanceDashboard.module.css';
 
 type TabId =
   | 'overview'
-  | 'projects'
   | 'submit-document'
   | 'documents'
   | 'master-index'
@@ -27,7 +25,6 @@ type TabId =
 
 const TABS: { id: TabId; label: string }[] = [
   { id: 'overview', label: 'Overview' },
-  { id: 'projects', label: 'Projects' },
   { id: 'submit-document', label: 'Submit Document' },
   { id: 'documents', label: 'Documents' },
   { id: 'master-index', label: 'Master Document Index' },
@@ -35,7 +32,7 @@ const TABS: { id: TabId; label: string }[] = [
   { id: 'relationships', label: 'Document Relationships' },
   { id: 'audit-log', label: 'Audit Log' },
   { id: 'validation', label: 'Governance Validation' },
-  { id: 'developer-demo', label: 'Developer Demo' },
+  { id: 'developer-demo', label: 'Developer Demo (Internal)' },
 ];
 
 export default function GovernanceDashboard() {
@@ -81,7 +78,6 @@ export default function GovernanceDashboard() {
 
       <div className={styles.body}>
         {activeTab === 'overview' && <OverviewTab />}
-        {activeTab === 'projects' && <ProjectsTab />}
         {activeTab === 'submit-document' && <SubmitDocumentTab onSubmitSuccess={handleSubmitSuccess} />}
         {activeTab === 'documents' && <DocumentsTab refreshSignal={refreshSignal} />}
         {activeTab === 'master-index' && <MasterIndexTab refreshSignal={refreshSignal} />}
