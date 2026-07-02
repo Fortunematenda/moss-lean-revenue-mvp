@@ -103,7 +103,10 @@ The `documentId` is included in:
     "indexUpdated": true,
     "masterDocumentIndexPath": "storage/repository/physical-risk/moss/master-document-index/master-document-index.json",
     "versionRegisterUpdated": true,
-    "versionRegisterPath": "storage/repository/physical-risk/moss/version-register/version-register.json"
+    "versionRegisterPath": "storage/repository/physical-risk/moss/version-register/version-register.json",
+    "relationshipsUpdated": true,
+    "documentRelationshipsPath": "storage/repository/physical-risk/moss/document-relationships/document-relationships.json",
+    "relationshipCount": 1
   },
   "timestamp": "2026-07-02T..."
 }
@@ -129,6 +132,39 @@ storage/repository/physical-risk/moss/master-document-index/master-document-inde
 - Draft and review documents are **not** indexed.
 - If the same `documentId` is re-submitted, the entry is **updated** (not duplicated).
 - Entries are sorted by `documentCode` then `version`.
+
+---
+
+### Document Relationships
+
+Approved documents may optionally supply a `relationships` array in the request payload:
+
+```json
+"relationships": [
+  {
+    "targetDocumentCode": "MOSS-CAT-901-DEC-001",
+    "targetVersion": "v1.0",
+    "relationshipType": "references",
+    "relationshipLabel": "References architecture decision",
+    "relationshipReason": "This spec is derived from the ADR"
+  }
+]
+```
+
+**Available `relationshipType` values:**
+`references`, `depends_on`, `supersedes`, `related_to`, `implements`, `governs`, `supports`, `derives_from`, `records_decision_for`, `documents_change_for`
+
+**Relationship files:**
+
+| File | Path |
+|------|------|
+| JSON | `[repositoryRoot]/document-relationships/document-relationships.json` |
+| Markdown | `[repositoryRoot]/document-relationships/document-relationships.md` |
+
+- `relationships` is **optional** — omitting it does not cause any error.
+- If the target document exists in the Master Document Index, target metadata is enriched automatically.
+- Duplicates (same `sourceDocumentId` + `targetDocumentCode` + `targetVersion` + `relationshipType`) are updated, not duplicated.
+- Draft/review documents do not create relationship records.
 
 ---
 

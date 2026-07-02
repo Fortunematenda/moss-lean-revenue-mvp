@@ -1,4 +1,5 @@
 import { DocumentStatus, SourcePlatform } from '../models/repository-document.model';
+import { RelationshipInput } from '../models/document-relationships.model';
 
 export class CreateRepositoryDocumentDto {
   documentTitle: string;
@@ -26,4 +27,5 @@ export class CreateRepositoryDocumentDto {
   documentContent?: string;
   projectId?: string;
   fileType?: string;
+  relationships?: RelationshipInput[];
 }

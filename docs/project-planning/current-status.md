@@ -24,7 +24,7 @@
 ## Completed: Repository Gateway v2 — RFP-001 Routing-Aware Submission
 
 **Branch:** `feature/repository-gateway-v2-routing-aware-submission`
-**Tests:** 268 passing
+**Tests:** 312 passing
 **Build:** Clean
 
 ### What It Does
@@ -48,9 +48,13 @@
   - `[repositoryRoot]/version-register/version-register.json` (machine-readable, grouped by documentCode, versions sorted semantically)
   - `[repositoryRoot]/version-register/version-register.md` (human-readable)
 - API response includes `versionRegisterUpdated: true` and `versionRegisterPath`
-- Admin Web UI at `http://localhost:3001` (backward compatible — no new required fields)
+- Processes optional document relationships from the `relationships` DTO field:
+  - `[repositoryRoot]/document-relationships/document-relationships.json` (machine-readable, enriched from Master Document Index)
+  - `[repositoryRoot]/document-relationships/document-relationships.md` (human-readable)
+- API response includes `relationshipsUpdated`, `documentRelationshipsPath`, `relationshipCount`
+- Supported relationship types: `references`, `depends_on`, `supersedes`, `related_to`, `implements`, `governs`, `supports`, `derives_from`, `records_decision_for`, `documents_change_for`
+- Admin Web UI at `http://localhost:3001` (backward compatible — no new required fields, `relationships` is optional)
 - Notion integration: **not connected** — local file storage only
-- Relationship updates: **not yet implemented**
 - Audit log: **not yet implemented**
 - Database/auth/WordPress/Zoho: **not added**
 
@@ -63,6 +67,7 @@
 | Phase 3 | Routing-Aware Document Submission | ✅ Complete |
 | Phase 4 | Master Document Index | ✅ Complete |
 | Phase 5 | Version Register | ✅ Complete |
+| Phase 6 | Document Relationships | ✅ Complete |
 
 ### How to Run
 

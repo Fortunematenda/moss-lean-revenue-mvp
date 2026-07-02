@@ -11,6 +11,7 @@ import { DEFAULT_PROJECT_ID } from './services/project-registry.service';
 import { MasterDocumentIndexService } from './services/master-document-index.service';
 import { ProjectRegistryService } from './services/project-registry.service';
 import { VersionRegisterService } from './services/version-register.service';
+import { DocumentRelationshipsService } from './services/document-relationships.service';
 
 @Injectable()
 export class RepositoryGatewayService {
@@ -20,6 +21,7 @@ export class RepositoryGatewayService {
     private readonly masterIndexService: MasterDocumentIndexService,
     private readonly projectRegistry: ProjectRegistryService,
     private readonly versionRegisterService: VersionRegisterService,
+    private readonly documentRelationshipsService: DocumentRelationshipsService,
   ) {}
 
   create(dto: CreateRepositoryDocumentDto): {
@@ -30,6 +32,9 @@ export class RepositoryGatewayService {
     masterDocumentIndexPath?: string;
     versionRegisterUpdated?: boolean;
     versionRegisterPath?: string;
+    relationshipsUpdated?: boolean;
+    documentRelationshipsPath?: string;
+    relationshipCount?: number;
   } {
     const validation = validateCreateDocument(dto);
 
@@ -50,6 +55,9 @@ export class RepositoryGatewayService {
     let masterDocumentIndexPath: string | undefined;
     let versionRegisterUpdated = false;
     let versionRegisterPath: string | undefined;
+    let relationshipsUpdated = false;
+    let documentRelationshipsPath: string | undefined;
+    let relationshipCount = 0;
 
     if (isApproved) {
       const projectId = dto.projectId ?? DEFAULT_PROJECT_ID;
@@ -127,6 +135,15 @@ export class RepositoryGatewayService {
       );
       versionRegisterUpdated = true;
       versionRegisterPath = registerResult.registerPath;
+
+      const relResult = this.documentRelationshipsService.updateRelationshipsForApprovedDocument(
+        projectConfig,
+        indexMetadata,
+        dto.relationships,
+      );
+      relationshipCount = relResult.relationshipCount;
+      relationshipsUpdated = relationshipCount > 0;
+      documentRelationshipsPath = relResult.relationshipsPath;
     }
 
     const document = {
@@ -159,6 +176,9 @@ export class RepositoryGatewayService {
       masterDocumentIndexPath,
       versionRegisterUpdated: versionRegisterUpdated || undefined,
       versionRegisterPath,
+      relationshipsUpdated: isApproved ? relationshipsUpdated : undefined,
+      documentRelationshipsPath: isApproved ? documentRelationshipsPath : undefined,
+      relationshipCount: isApproved ? relationshipCount : undefined,
     };
   }
 

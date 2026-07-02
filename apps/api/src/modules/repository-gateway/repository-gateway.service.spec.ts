@@ -5,6 +5,7 @@ import { RepositoryRoutingService } from './services/repository-routing.service'
 import { MasterDocumentIndexService } from './services/master-document-index.service';
 import { ProjectRegistryService } from './services/project-registry.service';
 import { VersionRegisterService } from './services/version-register.service';
+import { DocumentRelationshipsService } from './services/document-relationships.service';
 import { CreateRepositoryDocumentDto } from './dto/create-repository-document.dto';
 import { DocumentMetadata } from './models/repository-document.model';
 
@@ -13,6 +14,7 @@ jest.mock('./services/repository-routing.service');
 jest.mock('./services/master-document-index.service');
 jest.mock('./services/project-registry.service');
 jest.mock('./services/version-register.service');
+jest.mock('./services/document-relationships.service');
 
 const RFP_STORAGE_PATH =
   'storage/repository/physical-risk/moss/technical-specifications/specification/MOSS-CAT-901-SPEC-001/v1.0/';
@@ -61,6 +63,13 @@ const MOCK_MD_REGISTER_PATH =
 
 const mockVersionRegisterService = {
   updateVersionRegisterForApprovedDocument: jest.fn(),
+};
+
+const MOCK_RELATIONSHIPS_PATH =
+  'storage/repository/physical-risk/moss/document-relationships/document-relationships.json';
+
+const mockDocumentRelationshipsService = {
+  updateRelationshipsForApprovedDocument: jest.fn(),
 };
 
 const MOCK_PROJECT_CONFIG = {
@@ -127,12 +136,18 @@ describe('RepositoryGatewayService', () => {
       registerPath: MOCK_REGISTER_PATH,
       markdownRegisterPath: MOCK_MD_REGISTER_PATH,
     });
+    mockDocumentRelationshipsService.updateRelationshipsForApprovedDocument.mockReturnValue({
+      relationshipsPath: MOCK_RELATIONSHIPS_PATH,
+      markdownRelationshipsPath: MOCK_RELATIONSHIPS_PATH.replace('.json', '.md'),
+      relationshipCount: 0,
+    });
     service = new RepositoryGatewayService(
       mockStorageService as unknown as RepositoryStorageService,
       mockRoutingService as unknown as RepositoryRoutingService,
       mockMasterIndexService as unknown as MasterDocumentIndexService,
       mockProjectRegistry as unknown as ProjectRegistryService,
       mockVersionRegisterService as unknown as VersionRegisterService,
+      mockDocumentRelationshipsService as unknown as DocumentRelationshipsService,
     );
   });
 
@@ -741,6 +756,143 @@ describe('RepositoryGatewayService', () => {
           version: 'v1.0',
         }),
       );
+    });
+  });
+
+  describe('create — Document Relationships integration', () => {
+    const mockWrite = () =>
+      mockStorageService.writeApprovedDocument.mockReturnValue({
+        documentId: 'MOSS-CAT-901-SPEC-001__v1.0',
+        storagePath: RFP_STORAGE_PATH,
+        documentPath: RFP_STORAGE_PATH + 'document.md',
+        metadataPath: RFP_STORAGE_PATH + 'metadata.json',
+      });
+
+    const mockWriteWithRelCount = (count: number) => {
+      mockWrite();
+      mockDocumentRelationshipsService.updateRelationshipsForApprovedDocument.mockReturnValue({
+        relationshipsPath: MOCK_RELATIONSHIPS_PATH,
+        markdownRelationshipsPath: MOCK_RELATIONSHIPS_PATH.replace('.json', '.md'),
+        relationshipCount: count,
+      });
+    };
+
+    const dtoWithRelationships: CreateRepositoryDocumentDto = {
+      ...baseApprovedDto,
+      relationships: [
+        {
+          targetDocumentCode: 'MOSS-CAT-901-DEC-001',
+          targetVersion: 'v1.0',
+          relationshipType: 'references',
+        },
+      ],
+    };
+
+    it('calls documentRelationshipsService for approved documents', () => {
+      mockWriteWithRelCount(1);
+      service.create(dtoWithRelationships);
+      expect(mockDocumentRelationshipsService.updateRelationshipsForApprovedDocument).toHaveBeenCalledTimes(1);
+    });
+
+    it('response includes relationshipsUpdated: true when relationships provided', () => {
+      mockWriteWithRelCount(1);
+      const result = service.create(dtoWithRelationships);
+      expect(result.relationshipsUpdated).toBe(true);
+    });
+
+    it('response includes documentRelationshipsPath for approved documents', () => {
+      mockWriteWithRelCount(1);
+      const result = service.create(dtoWithRelationships);
+      expect(result.documentRelationshipsPath).toBe(MOCK_RELATIONSHIPS_PATH);
+    });
+
+    it('response includes relationshipCount', () => {
+      mockWriteWithRelCount(1);
+      const result = service.create(dtoWithRelationships);
+      expect(result.relationshipCount).toBe(1);
+    });
+
+    it('relationshipsUpdated is false when no relationships supplied', () => {
+      mockWriteWithRelCount(0);
+      const result = service.create(baseApprovedDto);
+      expect(result.relationshipsUpdated).toBe(false);
+    });
+
+    it('relationshipCount is 0 when no relationships supplied', () => {
+      mockWriteWithRelCount(0);
+      const result = service.create(baseApprovedDto);
+      expect(result.relationshipCount).toBe(0);
+    });
+
+    it('does not call documentRelationshipsService for draft documents', () => {
+      service.create(baseDraftDto);
+      expect(mockDocumentRelationshipsService.updateRelationshipsForApprovedDocument).not.toHaveBeenCalled();
+    });
+
+    it('does not call documentRelationshipsService for review documents', () => {
+      service.create({ ...baseDraftDto, status: 'review' as const });
+      expect(mockDocumentRelationshipsService.updateRelationshipsForApprovedDocument).not.toHaveBeenCalled();
+    });
+
+    it('relationshipsUpdated is undefined for draft documents', () => {
+      const result = service.create(baseDraftDto);
+      expect(result.relationshipsUpdated).toBeUndefined();
+    });
+
+    it('does not call documentRelationshipsService when storage throws ConflictException', () => {
+      mockStorageService.writeApprovedDocument.mockImplementation(() => {
+        throw new ConflictException('Version folder already exists');
+      });
+      expect(() => service.create(dtoWithRelationships)).toThrow(ConflictException);
+      expect(mockDocumentRelationshipsService.updateRelationshipsForApprovedDocument).not.toHaveBeenCalled();
+    });
+
+    it('does not call documentRelationshipsService when masterIndexService throws', () => {
+      mockWrite();
+      mockMasterIndexService.updateIndexForApprovedDocument.mockImplementation(() => {
+        throw new Error('Index update failed');
+      });
+      expect(() => service.create(dtoWithRelationships)).toThrow('Index update failed');
+      expect(mockDocumentRelationshipsService.updateRelationshipsForApprovedDocument).not.toHaveBeenCalled();
+    });
+
+    it('does not call documentRelationshipsService when versionRegisterService throws', () => {
+      mockWrite();
+      mockVersionRegisterService.updateVersionRegisterForApprovedDocument.mockImplementation(() => {
+        throw new Error('Register update failed');
+      });
+      expect(() => service.create(dtoWithRelationships)).toThrow('Register update failed');
+      expect(mockDocumentRelationshipsService.updateRelationshipsForApprovedDocument).not.toHaveBeenCalled();
+    });
+
+    it('relationships service is called after storage, index, and version register', () => {
+      mockWriteWithRelCount(1);
+      service.create(dtoWithRelationships);
+      const storageOrder = mockStorageService.writeApprovedDocument.mock.invocationCallOrder[0];
+      const indexOrder = mockMasterIndexService.updateIndexForApprovedDocument.mock.invocationCallOrder[0];
+      const registerOrder = mockVersionRegisterService.updateVersionRegisterForApprovedDocument.mock.invocationCallOrder[0];
+      const relOrder = mockDocumentRelationshipsService.updateRelationshipsForApprovedDocument.mock.invocationCallOrder[0];
+      expect(indexOrder).toBeGreaterThan(storageOrder);
+      expect(registerOrder).toBeGreaterThan(indexOrder);
+      expect(relOrder).toBeGreaterThan(registerOrder);
+    });
+
+    it('passes relationships from DTO to documentRelationshipsService', () => {
+      mockWriteWithRelCount(1);
+      service.create(dtoWithRelationships);
+      expect(mockDocumentRelationshipsService.updateRelationshipsForApprovedDocument).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.anything(),
+        expect.arrayContaining([
+          expect.objectContaining({ targetDocumentCode: 'MOSS-CAT-901-DEC-001', relationshipType: 'references' }),
+        ]),
+      );
+    });
+
+    it('documentRelationshipsPath contains document-relationships.json', () => {
+      mockWriteWithRelCount(1);
+      const result = service.create(dtoWithRelationships);
+      expect(result.documentRelationshipsPath).toContain('document-relationships.json');
     });
   });
 });

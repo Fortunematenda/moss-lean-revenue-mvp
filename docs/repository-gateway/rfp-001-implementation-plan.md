@@ -2,7 +2,7 @@
 
 **Document:** rfp-001-implementation-plan.md
 **RFP Reference:** RFP-001 Multi-Project Repository Import Gateway v1.1
-**Status:** Phases 1–5 complete. Phases 6–10 planned.
+**Status:** Phases 1–6 complete. Phases 7–10 planned.
 
 ---
 
@@ -113,11 +113,17 @@ apps/api/src/modules/repository-gateway/
 
 ## Phase 5 — Version Register ✅ Complete
 
-`VersionRegisterService` implemented. Every approved document automatically updates `version-register.json` and `version-register.md` under `[repositoryRoot]/version-register/`. Documents grouped by `documentCode`. Versions sorted semantically (`v1.0`, `v1.1`, `v2.0`). `latestVersion`, `latestDocumentId`, `latestStatus`, `latestStoragePath` always reflect the newest version. Version Register update only occurs after successful storage and Master Document Index update. API response includes `versionRegisterUpdated: true` and `versionRegisterPath`. Relationship updates not yet implemented. Notion not connected.
+`VersionRegisterService` implemented. Every approved document automatically updates `version-register.json` and `version-register.md` under `[repositoryRoot]/version-register/`. Documents grouped by `documentCode`. Versions sorted semantically (`v1.0`, `v1.1`, `v2.0`). API response includes `versionRegisterUpdated: true` and `versionRegisterPath`.
 
 ---
 
-## Phase 6 (formerly Phase 5) — Routing Engine Deep Integration
+## Phase 6 — Document Relationships ✅ Complete
+
+`DocumentRelationshipsService` implemented. Approved documents may optionally supply a `relationships` array in the request payload. Each entry defines a `targetDocumentCode`, optional `targetVersion`, `relationshipType`, and optional `relationshipLabel`/`relationshipReason`. Supported relationship types: `references`, `depends_on`, `supersedes`, `related_to`, `implements`, `governs`, `supports`, `derives_from`, `records_decision_for`, `documents_change_for`. Target metadata is enriched automatically from the Master Document Index when the target document is found. If not found, the relationship is still created with the available fields. Duplicates are updated not duplicated. Files written: `document-relationships.json` and `document-relationships.md` under `[repositoryRoot]/document-relationships/`. Relationships update only occurs after successful storage, Master Document Index update, and Version Register update. `relationships` field in DTO is optional — Admin Web UI remains backward compatible. API response includes `relationshipsUpdated`, `documentRelationshipsPath`, and `relationshipCount`. Audit log not yet implemented. Notion not connected.
+
+---
+
+## Phase 7 (formerly Phase 6) — Routing Engine Deep Integration
 
 ### Purpose
 Further deepen the routing engine with support for: which project it belongs to, which section within that project, which repository provider, and what the final storage path should be.
