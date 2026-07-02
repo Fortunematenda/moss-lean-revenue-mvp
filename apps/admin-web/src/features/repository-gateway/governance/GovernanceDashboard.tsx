@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import OverviewTab from './OverviewTab';
 import SubmitDocumentTab from './SubmitDocumentTab';
 import DocumentsTab from './DocumentsTab';
@@ -36,8 +37,23 @@ const TABS: { id: TabId; label: string }[] = [
 ];
 
 export default function GovernanceDashboard() {
-  const [activeTab, setActiveTab] = useState<TabId>('overview');
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get('tab') as TabId | null;
+  const [activeTab, setActiveTab] = useState<TabId>(tabParam && TABS.some(t => t.id === tabParam) ? tabParam : 'overview');
   const [refreshSignal, setRefreshSignal] = useState(0);
+
+  useEffect(() => {
+    if (tabParam && TABS.some(t => t.id === tabParam)) {
+      setActiveTab(tabParam);
+    }
+  }, [tabParam]);
+
+  const handleTabChange = (tabId: TabId) => {
+    setActiveTab(tabId);
+    const url = new URL(window.location.href);
+    url.searchParams.set('tab', tabId);
+    window.history.replaceState({}, '', url.toString());
+  };
 
   const handleSubmitSuccess = () => {
     setRefreshSignal((s) => s + 1);
@@ -67,7 +83,7 @@ export default function GovernanceDashboard() {
               <button
                 key={t.id}
                 className={`${styles.tab} ${activeTab === t.id ? styles.tabActive : ''}`}
-                onClick={() => setActiveTab(t.id)}
+                onClick={() => handleTabChange(t.id)}
               >
                 {t.label}
               </button>

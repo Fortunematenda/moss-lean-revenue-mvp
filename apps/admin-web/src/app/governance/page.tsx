@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import GovernanceDashboard from '@/features/repository-gateway/governance/GovernanceDashboard';
 
 export const metadata = {
@@ -6,5 +7,9 @@ export const metadata = {
 };
 
 export default function GovernancePage() {
-  return <GovernanceDashboard />;
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <GovernanceDashboard />
+    </Suspense>
+  );
 }
