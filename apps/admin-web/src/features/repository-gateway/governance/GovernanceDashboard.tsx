@@ -53,22 +53,24 @@ export default function GovernanceDashboard() {
       </nav>
 
       <div className={styles.header}>
-        <div className={styles.headerTop}>
-          <h1 className={styles.pageTitle}>Repository Gateway — Governance Dashboard</h1>
-        </div>
-        <p className={styles.pageSub}>
-          Inspect governance state, verify the Project Registry, and submit demo documents — all without PowerShell.
-        </p>
-        <div className={styles.tabs}>
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              className={`${styles.tab} ${activeTab === t.id ? styles.tabActive : ''}`}
-              onClick={() => setActiveTab(t.id)}
-            >
-              {t.label}
-            </button>
-          ))}
+        <div className={styles.headerInner}>
+          <div className={styles.headerTop}>
+            <h1 className={styles.pageTitle}>Repository Gateway — Governance Dashboard</h1>
+          </div>
+          <p className={styles.pageSub}>
+            Inspect governance state, verify the Project Registry, and submit demo documents — all without PowerShell.
+          </p>
+          <div className={styles.tabs}>
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                className={`${styles.tab} ${activeTab === t.id ? styles.tabActive : ''}`}
+                onClick={() => setActiveTab(t.id)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 

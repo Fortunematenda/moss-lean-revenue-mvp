@@ -61,7 +61,7 @@ export default function ProjectsTab() {
             <div style={{ fontSize: '0.82rem', color: '#6b7280', marginTop: '0.25rem' }}>
               {p.clientName} · <span className={styles.mono}>{p.projectId}</span>
             </div>
-            <div className={styles.mono} style={{ fontSize: '0.75rem', color: '#9ca3af', marginTop: '0.15rem' }}>
+            <div className={styles.monoPath} style={{ marginTop: '0.15rem' }} title={p.repositoryRoot}>
               {p.repositoryRoot}
             </div>
 

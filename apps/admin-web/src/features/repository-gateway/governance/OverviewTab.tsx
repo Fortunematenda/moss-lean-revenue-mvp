@@ -89,7 +89,7 @@ export default function OverviewTab() {
               </div>
               <div className={styles.statCard}>
                 <div className={styles.statLabel}>Repository Root</div>
-                <div className={`${styles.statValue} ${styles.mono}`} style={{ fontSize: '0.78rem' }}>
+                <div className={styles.monoPath} title={project.repositoryRoot}>
                   {project.repositoryRoot}
                 </div>
               </div>

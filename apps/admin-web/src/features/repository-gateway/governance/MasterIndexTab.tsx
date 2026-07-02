@@ -110,7 +110,7 @@ export default function MasterIndexTab({ refreshSignal }: Props) {
                     </td>
                     <td><span className={styles.mono} style={{ fontSize: '0.75rem' }}>{e.sectionKey ?? '—'}</span></td>
                     <td>
-                      <span className={styles.mono} style={{ fontSize: '0.72rem', color: '#9ca3af' }}>
+                      <span className={styles.monoPath} title={e.storagePath}>
                         {e.storagePath}
                       </span>
                     </td>

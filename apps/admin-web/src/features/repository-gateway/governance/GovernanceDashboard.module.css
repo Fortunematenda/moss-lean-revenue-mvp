@@ -23,12 +23,18 @@
 .header {
   background: #fff;
   border-bottom: 1px solid #e5e7eb;
-  padding: 1.25rem 2rem 0;
+  padding: 1.25rem 0 0;
+}
+
+.headerInner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 2rem;
 }
 
 .headerTop { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
 .pageTitle { font-size: 1.4rem; font-weight: 800; color: #111827; }
-.pageSub { font-size: 0.85rem; color: #6b7280; margin-top: 0.2rem; }
+.pageSub { font-size: 0.875rem; color: #6b7280; margin-top: 0.35rem; max-width: 680px; line-height: 1.55; }
 
 .tabs {
   display: flex;
@@ -54,9 +60,9 @@
 .tabActive { color: #1e3a5f; border-bottom-color: #2563eb; font-weight: 600; }
 
 .body {
-  max-width: 1240px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 1.75rem 1.5rem 3rem;
+  padding: 1.75rem 2rem 3rem;
 }
 
 .card {
@@ -64,7 +70,7 @@
   border: 1px solid #e5e7eb;
   border-radius: 8px;
   padding: 1.25rem 1.5rem;
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
 }
 
 .cardTitle {
@@ -78,9 +84,9 @@
 
 .statGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 0.75rem;
-  margin-bottom: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
 }
 
 .statCard {
@@ -90,8 +96,8 @@
   padding: 0.85rem 1rem;
 }
 
-.statLabel { font-size: 0.75rem; color: #6b7280; margin-bottom: 0.2rem; }
-.statValue { font-size: 1rem; font-weight: 700; color: #111827; word-break: break-all; }
+.statLabel { font-size: 0.75rem; color: #6b7280; margin-bottom: 0.25rem; letter-spacing: 0.01em; }
+.statValue { font-size: 1rem; font-weight: 700; color: #111827; word-break: normal; overflow-wrap: break-word; }
 
 .sectionGrid {
   display: grid;
@@ -137,11 +143,12 @@
 }
 
 .table td {
-  padding: 0.55rem 0.75rem;
+  padding: 0.6rem 0.75rem;
   border-bottom: 1px solid #f3f4f6;
   color: #374151;
-  vertical-align: top;
-  word-break: break-word;
+  vertical-align: middle;
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 
 .table tr:last-child td { border-bottom: none; }
@@ -272,6 +279,18 @@
   word-break: break-all;
 }
 
+.monoPath {
+  font-family: 'SF Mono', 'Cascadia Code', Consolas, monospace;
+  font-size: 0.75rem;
+  color: #6b7280;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 260px;
+  display: inline-block;
+  vertical-align: middle;
+}
+
 .emptyState {
   text-align: center;
   padding: 2.5rem 1rem;
@@ -303,7 +322,10 @@
   font-size: 0.75rem;
   color: #9ca3af;
   font-family: 'SF Mono', 'Cascadia Code', Consolas, monospace;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .expandBtn {
@@ -328,8 +350,21 @@
 .validationItemError { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
 .validationItemWarn { background: #fffbeb; border: 1px solid #fcd34d; color: #854d0e; }
 
+@media (max-width: 1100px) {
+  .body { padding: 1.5rem 1.25rem 2.5rem; }
+  .headerInner { padding: 0 1.25rem; }
+}
+
 @media (max-width: 900px) {
-  .topBar, .header { padding-left: 1rem; padding-right: 1rem; }
+  .topBar { padding-left: 1rem; padding-right: 1rem; }
+  .headerInner { padding: 0 1rem; }
   .body { padding: 1rem 0.75rem 2rem; }
   .statGrid { grid-template-columns: repeat(2, 1fr); }
+  .monoPath { max-width: 160px; }
+}
+
+@media (max-width: 600px) {
+  .statGrid { grid-template-columns: 1fr 1fr; }
+  .tabs { gap: 0; }
+  .tab { padding: 0.5rem 0.7rem; font-size: 0.78rem; }
 }

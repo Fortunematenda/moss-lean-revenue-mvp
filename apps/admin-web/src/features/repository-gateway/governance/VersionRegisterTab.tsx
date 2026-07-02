@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { getVersionRegister } from '@/lib/api';
 import type { VersionRegister, VersionRegisterDocument } from '../governance-types';
 import styles from './GovernanceDashboard.module.css';
@@ -87,8 +87,8 @@ export default function VersionRegisterTab({ refreshSignal }: Props) {
               </thead>
               <tbody>
                 {register.documents.map((doc: VersionRegisterDocument) => (
-                  <>
-                    <tr key={doc.documentCode}>
+                  <React.Fragment key={doc.documentCode}>
+                    <tr>
                       <td><span className={styles.mono}>{doc.documentCode}</span></td>
                       <td style={{ maxWidth: '220px' }}>{doc.documentTitle}</td>
                       <td><span className={styles.tag}>{doc.documentType}</span></td>
@@ -128,7 +128,7 @@ export default function VersionRegisterTab({ refreshSignal }: Props) {
                         </td>
                       </tr>
                     ))}
-                  </>
+                  </React.Fragment>
                 ))}
               </tbody>
             </table>
