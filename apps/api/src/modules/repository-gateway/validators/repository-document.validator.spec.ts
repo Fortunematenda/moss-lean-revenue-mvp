@@ -30,6 +30,7 @@ const baseApprovedDto: CreateRepositoryDocumentDto = {
   dateApproved: '2026-07-02',
   tags: ['revenue', 'specification'],
   summary: 'A test document.',
+  documentContent: '## Content\n\nThis is the document content.',
 };
 
 const baseDraftDto: CreateRepositoryDocumentDto = {
@@ -38,6 +39,7 @@ const baseDraftDto: CreateRepositoryDocumentDto = {
   version: 'v0.1',
   approvedBy: undefined,
   dateApproved: undefined,
+  documentContent: undefined,
 };
 
 describe('validateRequiredMetadata', () => {
@@ -156,6 +158,18 @@ describe('validateApprovedDocumentRules', () => {
 
   it('passes a valid draft with v0.x version', () => {
     expect(validateApprovedDocumentRules(baseDraftDto)).toHaveLength(0);
+  });
+
+  it('rejects approved document missing documentContent', () => {
+    const dto = { ...baseApprovedDto, documentContent: undefined };
+    const errors = validateApprovedDocumentRules(dto);
+    expect(errors).toContain('documentContent is required when status is approved');
+  });
+
+  it('rejects approved document with empty documentContent', () => {
+    const dto = { ...baseApprovedDto, documentContent: '   ' };
+    const errors = validateApprovedDocumentRules(dto);
+    expect(errors).toContain('documentContent is required when status is approved');
   });
 });
 

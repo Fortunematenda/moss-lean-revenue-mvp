@@ -85,6 +85,9 @@ export function validateApprovedDocumentRules(
     if (!dto.dateApproved) {
       errors.push('dateApproved is required when status is approved');
     }
+    if (!dto.documentContent || dto.documentContent.trim() === '') {
+      errors.push('documentContent is required when status is approved');
+    }
     if (VERSION_REGEX.test(dto.version) && dto.version.startsWith('v0.')) {
       errors.push(
         `approved documents must use v1.0 or higher — v0.x versions are for drafts only`,

@@ -6,12 +6,16 @@ import {
   validateCreateDocument,
   generateStoragePath,
 } from './validators/repository-document.validator';
+import { RepositoryStorageService } from './services/repository-storage.service';
 
 @Injectable()
 export class RepositoryGatewayService {
+  constructor(private readonly storageService: RepositoryStorageService) {}
+
   create(dto: CreateRepositoryDocumentDto): {
     message: string;
     document: Partial<RepositoryDocument>;
+    storedFiles?: { documentPath: string; metadataPath: string };
   } {
     const validation = validateCreateDocument(dto);
 
@@ -25,11 +29,21 @@ export class RepositoryGatewayService {
     const isApproved = dto.status === 'approved';
     const storagePath = isApproved ? generateStoragePath(dto) : null;
 
+    let storedFiles: { documentPath: string; metadataPath: string } | undefined;
+
+    if (isApproved) {
+      const result = this.storageService.writeApprovedDocument(dto, storagePath!);
+      storedFiles = {
+        documentPath: result.documentPath,
+        metadataPath: result.metadataPath,
+      };
+    }
+
     const document: Partial<RepositoryDocument> = {
       id: 'placeholder-id',
       ...dto,
       storagePath,
-      content: dto.content ?? null,
+      content: dto.documentContent ?? dto.content ?? null,
       approvedBy: dto.approvedBy ?? null,
       dateApproved: dto.dateApproved ?? null,
       createdAt: new Date().toISOString(),
@@ -37,10 +51,10 @@ export class RepositoryGatewayService {
     };
 
     const message = isApproved
-      ? `Document accepted — official storagePath generated. Persistence pending implementation.`
+      ? `Document approved and written to local repository at: ${storagePath}`
       : `Document submitted with status "${dto.status}" — document remains outside the official repository until approved.`;
 
-    return { message, document };
+    return { message, document, storedFiles };
   }
 
   findAll(): { message: string; documents: RepositoryDocument[] } {
