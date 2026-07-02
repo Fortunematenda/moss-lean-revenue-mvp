@@ -19,8 +19,7 @@ const DOCUMENT_TYPES = [
 ];
 
 const SOURCES = [
-  'chatgpt', 'claude', 'gemini', 'microsoft-word', 'local-folder',
-  'website-workflow', 'manual',
+  'chatgpt', 'claude', 'gemini', 'manual', 'other',
 ];
 
 interface FormValues {
