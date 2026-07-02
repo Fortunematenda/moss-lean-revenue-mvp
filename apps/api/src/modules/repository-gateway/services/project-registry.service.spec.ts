@@ -233,10 +233,10 @@ describe('ProjectRegistryService — getDefaultProject', () => {
     expect(project.defaultDirectoryTemplateId).toBe('rfp-001-standard');
   });
 
-  it('default project repositoryRoot includes physical-risk/moss', () => {
+  it('default project repositoryRoot is storage/repository/physical-risk/moss', () => {
     const svc = makeService();
     const project = svc.getDefaultProject();
-    expect(project.repositoryRoot).toContain('physical-risk/moss');
+    expect(project.repositoryRoot).toBe('storage/repository/physical-risk/moss');
   });
 });
 
