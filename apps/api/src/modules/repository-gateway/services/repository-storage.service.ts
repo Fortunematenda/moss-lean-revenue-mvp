@@ -9,6 +9,20 @@ export interface StorageWriteResult {
   metadataPath: string;
 }
 
+function resolveRepositoryRoot(): string {
+  if (process.env.REPOSITORY_STORAGE_ROOT) {
+    const root = process.env.REPOSITORY_STORAGE_ROOT;
+    // Absolute path — use directly
+    if (path.isAbsolute(root)) {
+      return root;
+    }
+    // Relative path — resolve from monorepo root (apps/api cwd -> ../../)
+    return path.resolve(process.cwd(), '../../', root);
+  }
+  // Default: monorepo root storage/repository
+  return path.resolve(process.cwd(), '../../', 'storage/repository');
+}
+
 @Injectable()
 export class RepositoryStorageService {
   private readonly logger = new Logger(RepositoryStorageService.name);
@@ -17,7 +31,15 @@ export class RepositoryStorageService {
     dto: CreateRepositoryDocumentDto,
     storagePath: string,
   ): StorageWriteResult {
-    const absoluteFolderPath = path.resolve(process.cwd(), storagePath);
+    // storagePath is the logical path: storage/repository/physical-risk/...
+    // Strip the leading "storage/repository/" to get the sub-path under the repo root
+    const LOGICAL_PREFIX = 'storage/repository/';
+    const subPath = storagePath.startsWith(LOGICAL_PREFIX)
+      ? storagePath.slice(LOGICAL_PREFIX.length)
+      : storagePath;
+
+    const repositoryRoot = resolveRepositoryRoot();
+    const absoluteFolderPath = path.resolve(repositoryRoot, subPath);
 
     if (fs.existsSync(absoluteFolderPath)) {
       throw new ConflictException({
