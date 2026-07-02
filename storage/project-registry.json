@@ -1,0 +1,166 @@
+{
+  "projects": [
+    {
+      "projectId": "physical-risk-moss",
+      "projectName": "MOSS Lean Revenue MVP",
+      "clientName": "Physical Risk Consultancy",
+      "repositoryProvider": "local",
+      "repositoryRoot": "storage/repository/physical-risk/moss",
+      "defaultDirectoryTemplateId": "rfp-001-standard",
+      "sections": [
+        {
+          "sectionKey": "product-architecture",
+          "displayName": "Product Architecture",
+          "order": 1,
+          "enabled": true,
+          "acceptedDocumentTypes": ["specification", "diagram", "blueprint", "decision-record"]
+        },
+        {
+          "sectionKey": "enterprise-architecture",
+          "displayName": "Enterprise Architecture",
+          "order": 2,
+          "enabled": true,
+          "acceptedDocumentTypes": ["specification", "diagram", "blueprint", "decision-record"]
+        },
+        {
+          "sectionKey": "functional-specifications",
+          "displayName": "Functional Specifications",
+          "order": 3,
+          "enabled": true,
+          "acceptedDocumentTypes": ["specification", "requirement", "user-story"]
+        },
+        {
+          "sectionKey": "technical-specifications",
+          "displayName": "Technical Specifications",
+          "order": 4,
+          "enabled": true,
+          "acceptedDocumentTypes": ["specification", "technical-design", "schema"]
+        },
+        {
+          "sectionKey": "api-specifications",
+          "displayName": "API Specifications",
+          "order": 5,
+          "enabled": true,
+          "acceptedDocumentTypes": ["api-spec", "openapi", "postman-collection"]
+        },
+        {
+          "sectionKey": "data-models",
+          "displayName": "Data Models",
+          "order": 6,
+          "enabled": true,
+          "acceptedDocumentTypes": ["data-model", "schema", "erd", "glossary"]
+        },
+        {
+          "sectionKey": "business-rules",
+          "displayName": "Business Rules",
+          "order": 7,
+          "enabled": true,
+          "acceptedDocumentTypes": ["business-rule", "policy", "decision-table"]
+        },
+        {
+          "sectionKey": "governance-standards",
+          "displayName": "Governance Standards",
+          "order": 8,
+          "enabled": true,
+          "acceptedDocumentTypes": ["standard", "policy", "framework", "guideline"]
+        },
+        {
+          "sectionKey": "operating-procedures",
+          "displayName": "Operating Procedures",
+          "order": 9,
+          "enabled": true,
+          "acceptedDocumentTypes": ["procedure", "sop", "runbook", "checklist"]
+        },
+        {
+          "sectionKey": "developer-packs",
+          "displayName": "Developer Packs",
+          "order": 10,
+          "enabled": true,
+          "acceptedDocumentTypes": ["guide", "readme", "onboarding", "tutorial"]
+        },
+        {
+          "sectionKey": "research-library",
+          "displayName": "Research Library",
+          "order": 11,
+          "enabled": true,
+          "acceptedDocumentTypes": ["research", "report", "analysis", "reference"]
+        },
+        {
+          "sectionKey": "marketing-assets",
+          "displayName": "Marketing Assets",
+          "order": 12,
+          "enabled": true,
+          "acceptedDocumentTypes": ["marketing", "brochure", "presentation", "proposal"]
+        },
+        {
+          "sectionKey": "articles",
+          "displayName": "Articles",
+          "order": 13,
+          "enabled": true,
+          "acceptedDocumentTypes": ["article", "blog-post", "white-paper", "case-study"]
+        },
+        {
+          "sectionKey": "templates",
+          "displayName": "Templates",
+          "order": 14,
+          "enabled": true,
+          "acceptedDocumentTypes": ["template", "boilerplate", "starter"]
+        },
+        {
+          "sectionKey": "decisions",
+          "displayName": "Decisions",
+          "order": 15,
+          "enabled": true,
+          "acceptedDocumentTypes": ["decision-record", "adr", "rfc"]
+        },
+        {
+          "sectionKey": "meeting-records",
+          "displayName": "Meeting Records",
+          "order": 16,
+          "enabled": true,
+          "acceptedDocumentTypes": ["meeting-minutes", "action-log", "brief"]
+        },
+        {
+          "sectionKey": "release-notes",
+          "displayName": "Release Notes",
+          "order": 17,
+          "enabled": true,
+          "acceptedDocumentTypes": ["release-notes", "changelog", "patch-notes"]
+        },
+        {
+          "sectionKey": "version-register",
+          "displayName": "Version Register",
+          "order": 18,
+          "enabled": true,
+          "acceptedDocumentTypes": ["version-register", "version-history"]
+        },
+        {
+          "sectionKey": "master-document-index",
+          "displayName": "Master Document Index",
+          "order": 19,
+          "enabled": true,
+          "acceptedDocumentTypes": ["index", "catalogue", "manifest"]
+        }
+      ],
+      "routingRules": [],
+      "allowedSources": [
+        "chatgpt",
+        "claude",
+        "gemini",
+        "microsoft-word",
+        "local-folder",
+        "website-workflow",
+        "manual"
+      ],
+      "allowedFileTypes": ["md", "json", "docx", "pdf", "txt"],
+      "notionConfig": {
+        "workspaceId": "",
+        "rootPageId": "",
+        "databaseIds": {},
+        "enabled": false
+      },
+      "createdAt": "2026-07-02T00:00:00.000Z",
+      "updatedAt": "2026-07-02T00:00:00.000Z"
+    }
+  ]
+}
