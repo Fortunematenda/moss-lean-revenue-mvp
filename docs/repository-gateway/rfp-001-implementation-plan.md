@@ -2,7 +2,7 @@
 
 **Document:** rfp-001-implementation-plan.md
 **RFP Reference:** RFP-001 Multi-Project Repository Import Gateway v1.1
-**Status:** Phases 1–3 complete. Phases 4–10 planned.
+**Status:** Phases 1–4 complete. Phases 5–10 planned.
 
 ---
 
@@ -105,7 +105,13 @@ apps/api/src/modules/repository-gateway/
 
 ---
 
-## Phase 4 (formerly Phase 3) — Routing Engine Deep Integration
+## Phase 4 — Master Document Index ✅ Complete
+
+`MasterDocumentIndexService` implemented. Every approved document automatically updates `master-document-index.json` and `master-document-index.md` under `[repositoryRoot]/master-document-index/`. The JSON is machine-readable; the Markdown is human-readable for demo/review. Entries are sorted by `documentCode` then `version`. Duplicate entries are updated, not duplicated. If storage write fails, the index is not updated. Draft/review documents do not update the index. API response now includes `indexUpdated: true` and `masterDocumentIndexPath`. Notion not connected. Version Register not yet implemented.
+
+---
+
+## Phase 5 (formerly Phase 4) — Routing Engine Deep Integration
 
 ### Purpose
 Further deepen the routing engine with support for: which project it belongs to, which section within that project, which repository provider, and what the final storage path should be.

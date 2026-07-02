@@ -8,18 +8,24 @@ import { DocumentFilterDto } from './dto/document-filter.dto';
 import { RepositoryRoutingService } from './services/repository-routing.service';
 import { RepositoryRouteResult } from './models/repository-routing.model';
 import { DEFAULT_PROJECT_ID } from './services/project-registry.service';
+import { MasterDocumentIndexService } from './services/master-document-index.service';
+import { ProjectRegistryService } from './services/project-registry.service';
 
 @Injectable()
 export class RepositoryGatewayService {
   constructor(
     private readonly storageService: RepositoryStorageService,
     private readonly routingService: RepositoryRoutingService,
+    private readonly masterIndexService: MasterDocumentIndexService,
+    private readonly projectRegistry: ProjectRegistryService,
   ) {}
 
   create(dto: CreateRepositoryDocumentDto): {
     message: string;
     document: Partial<RepositoryDocument> & { documentId?: string };
     storedFiles?: { documentPath: string; metadataPath: string };
+    indexUpdated?: boolean;
+    masterDocumentIndexPath?: string;
   } {
     const validation = validateCreateDocument(dto);
 
@@ -36,6 +42,8 @@ export class RepositoryGatewayService {
     let documentId: string | undefined;
     let resolvedStoragePath: string | null = null;
     let routingResult: RepositoryRouteResult | null = null;
+    let indexUpdated = false;
+    let masterDocumentIndexPath: string | undefined;
 
     if (isApproved) {
       const projectId = dto.projectId ?? DEFAULT_PROJECT_ID;
@@ -75,6 +83,37 @@ export class RepositoryGatewayService {
         documentPath: writeResult.documentPath,
         metadataPath: writeResult.metadataPath,
       };
+
+      const projectConfig = this.projectRegistry.findByProjectId(projectId);
+      const indexMetadata: Record<string, unknown> = {
+        documentId,
+        documentCode: dto.documentCode,
+        documentTitle: dto.documentTitle,
+        documentType: dto.documentType,
+        version: dto.version,
+        status: dto.status,
+        projectId: routingResult.projectId,
+        fileType,
+        sourcePlatform: dto.sourcePlatform,
+        sectionKey: routingResult.sectionKey,
+        sectionDisplayName: routingResult.sectionDisplayName,
+        storagePath: resolvedStoragePath,
+        repositoryProvider: routingResult.repositoryProvider,
+        routingReason: routingResult.routingReason,
+        tags: dto.tags,
+        summary: dto.summary,
+        createdBy: dto.createdBy,
+        approvedBy: dto.approvedBy ?? null,
+        dateCreated: dto.dateCreated,
+        dateApproved: dto.dateApproved ?? null,
+      };
+
+      const indexResult = this.masterIndexService.updateIndexForApprovedDocument(
+        projectConfig,
+        indexMetadata,
+      );
+      indexUpdated = true;
+      masterDocumentIndexPath = indexResult.indexPath;
     }
 
     const document = {
@@ -99,7 +138,7 @@ export class RepositoryGatewayService {
       ? `Document approved and written to local repository at: ${resolvedStoragePath}`
       : `Document submitted with status "${dto.status}" — document remains outside the official repository until approved.`;
 
-    return { message, document, storedFiles };
+    return { message, document, storedFiles, indexUpdated: indexUpdated || undefined, masterDocumentIndexPath };
   }
 
   findAll(filters?: DocumentFilterDto): { message: string; documents: DocumentMetadata[]; total: number } {

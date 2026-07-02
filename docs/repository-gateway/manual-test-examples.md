@@ -71,13 +71,18 @@ curl -X POST http://localhost:3000/api/repository-gateway/documents \
 
 **Expected (HTTP 201):**
 - `document.documentId` = `"MOSS-CAT-901-SPEC-001__v1.0"`
-- `document.storagePath` = `"storage/repository/physical-risk/moss/modules/MOSS-CAT/901/revenue-generation-mvp/specification/v1.0/"`
+- `document.storagePath` = `"storage/repository/physical-risk/moss/technical-specifications/specification/MOSS-CAT-901-SPEC-001/v1.0/"`
+- `document.sectionKey` = `"technical-specifications"`
 - `storedFiles.documentPath` and `storedFiles.metadataPath` both present
+- `indexUpdated` = `true`
+- `masterDocumentIndexPath` = `"storage/repository/physical-risk/moss/master-document-index/master-document-index.json"`
 
 **Files written to disk:**
 ```
-storage/repository/physical-risk/moss/modules/MOSS-CAT/901/revenue-generation-mvp/specification/v1.0/document.md
-storage/repository/physical-risk/moss/modules/MOSS-CAT/901/revenue-generation-mvp/specification/v1.0/metadata.json
+storage/repository/physical-risk/moss/technical-specifications/specification/MOSS-CAT-901-SPEC-001/v1.0/document.md
+storage/repository/physical-risk/moss/technical-specifications/specification/MOSS-CAT-901-SPEC-001/v1.0/metadata.json
+storage/repository/physical-risk/moss/master-document-index/master-document-index.json
+storage/repository/physical-risk/moss/master-document-index/master-document-index.md
 ```
 
 ---

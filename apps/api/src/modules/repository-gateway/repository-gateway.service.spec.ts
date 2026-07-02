@@ -2,11 +2,15 @@ import { BadRequestException, ConflictException, NotFoundException } from '@nest
 import { RepositoryGatewayService } from './repository-gateway.service';
 import { RepositoryStorageService } from './services/repository-storage.service';
 import { RepositoryRoutingService } from './services/repository-routing.service';
+import { MasterDocumentIndexService } from './services/master-document-index.service';
+import { ProjectRegistryService } from './services/project-registry.service';
 import { CreateRepositoryDocumentDto } from './dto/create-repository-document.dto';
 import { DocumentMetadata } from './models/repository-document.model';
 
 jest.mock('./services/repository-storage.service');
 jest.mock('./services/repository-routing.service');
+jest.mock('./services/master-document-index.service');
+jest.mock('./services/project-registry.service');
 
 const RFP_STORAGE_PATH =
   'storage/repository/physical-risk/moss/technical-specifications/specification/MOSS-CAT-901-SPEC-001/v1.0/';
@@ -33,6 +37,35 @@ const mockStorageService = {
 
 const mockRoutingService = {
   resolveRoute: jest.fn(),
+};
+
+const MOCK_INDEX_PATH =
+  'storage/repository/physical-risk/moss/master-document-index/master-document-index.json';
+const MOCK_MD_INDEX_PATH =
+  'storage/repository/physical-risk/moss/master-document-index/master-document-index.md';
+
+const mockMasterIndexService = {
+  updateIndexForApprovedDocument: jest.fn(),
+};
+
+const mockProjectRegistry = {
+  findByProjectId: jest.fn(),
+};
+
+const MOCK_PROJECT_CONFIG = {
+  projectId: 'physical-risk-moss',
+  projectName: 'MOSS Lean Revenue MVP',
+  clientName: 'Physical Risk Consultancy',
+  repositoryProvider: 'local' as const,
+  repositoryRoot: 'storage/repository/physical-risk/moss',
+  defaultDirectoryTemplateId: 'rfp-001-standard',
+  sections: [],
+  routingRules: [],
+  allowedSources: ['chatgpt'],
+  allowedFileTypes: ['md'],
+  notionConfig: null,
+  createdAt: '2026-07-02T00:00:00.000Z',
+  updatedAt: '2026-07-02T00:00:00.000Z',
 };
 
 const baseApprovedDto: CreateRepositoryDocumentDto = {
@@ -74,9 +107,16 @@ describe('RepositoryGatewayService', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockRoutingService.resolveRoute.mockReturnValue(mockRoutingResult);
+    mockMasterIndexService.updateIndexForApprovedDocument.mockReturnValue({
+      indexPath: MOCK_INDEX_PATH,
+      markdownIndexPath: MOCK_MD_INDEX_PATH,
+    });
+    mockProjectRegistry.findByProjectId.mockReturnValue(MOCK_PROJECT_CONFIG);
     service = new RepositoryGatewayService(
       mockStorageService as unknown as RepositoryStorageService,
       mockRoutingService as unknown as RepositoryRoutingService,
+      mockMasterIndexService as unknown as MasterDocumentIndexService,
+      mockProjectRegistry as unknown as ProjectRegistryService,
     );
   });
 
@@ -499,6 +539,93 @@ describe('RepositoryGatewayService', () => {
       }
 
       expect(mockStorageService.writeApprovedDocument).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('create — Master Document Index integration', () => {
+    const mockWrite = () =>
+      mockStorageService.writeApprovedDocument.mockReturnValue({
+        documentId: 'MOSS-CAT-901-SPEC-001__v1.0',
+        storagePath: RFP_STORAGE_PATH,
+        documentPath: RFP_STORAGE_PATH + 'document.md',
+        metadataPath: RFP_STORAGE_PATH + 'metadata.json',
+      });
+
+    it('calls masterIndexService.updateIndexForApprovedDocument for approved documents', () => {
+      mockWrite();
+      service.create(baseApprovedDto);
+      expect(mockMasterIndexService.updateIndexForApprovedDocument).toHaveBeenCalledTimes(1);
+    });
+
+    it('response includes indexUpdated: true for approved documents', () => {
+      mockWrite();
+      const result = service.create(baseApprovedDto);
+      expect(result.indexUpdated).toBe(true);
+    });
+
+    it('response includes masterDocumentIndexPath for approved documents', () => {
+      mockWrite();
+      const result = service.create(baseApprovedDto);
+      expect(result.masterDocumentIndexPath).toBe(MOCK_INDEX_PATH);
+    });
+
+    it('masterDocumentIndexPath contains master-document-index.json', () => {
+      mockWrite();
+      const result = service.create(baseApprovedDto);
+      expect(result.masterDocumentIndexPath).toContain('master-document-index.json');
+    });
+
+    it('does not call masterIndexService for draft documents', () => {
+      service.create(baseDraftDto);
+      expect(mockMasterIndexService.updateIndexForApprovedDocument).not.toHaveBeenCalled();
+    });
+
+    it('does not call masterIndexService for review documents', () => {
+      service.create({ ...baseDraftDto, status: 'review' as const });
+      expect(mockMasterIndexService.updateIndexForApprovedDocument).not.toHaveBeenCalled();
+    });
+
+    it('indexUpdated is undefined for draft documents', () => {
+      const result = service.create(baseDraftDto);
+      expect(result.indexUpdated).toBeUndefined();
+    });
+
+    it('does not call masterIndexService when storage write throws ConflictException', () => {
+      mockStorageService.writeApprovedDocument.mockImplementation(() => {
+        throw new ConflictException('Version folder already exists');
+      });
+      expect(() => service.create(baseApprovedDto)).toThrow(ConflictException);
+      expect(mockMasterIndexService.updateIndexForApprovedDocument).not.toHaveBeenCalled();
+    });
+
+    it('index update is called only after successful storage write', () => {
+      mockWrite();
+      service.create(baseApprovedDto);
+      const storageCallOrder = mockStorageService.writeApprovedDocument.mock.invocationCallOrder[0];
+      const indexCallOrder =
+        mockMasterIndexService.updateIndexForApprovedDocument.mock.invocationCallOrder[0];
+      expect(indexCallOrder).toBeGreaterThan(storageCallOrder);
+    });
+
+    it('passes projectConfig to masterIndexService', () => {
+      mockWrite();
+      service.create(baseApprovedDto);
+      expect(mockMasterIndexService.updateIndexForApprovedDocument).toHaveBeenCalledWith(
+        expect.objectContaining({ projectId: 'physical-risk-moss' }),
+        expect.anything(),
+      );
+    });
+
+    it('passes index metadata with sectionKey to masterIndexService', () => {
+      mockWrite();
+      service.create(baseApprovedDto);
+      expect(mockMasterIndexService.updateIndexForApprovedDocument).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          sectionKey: 'technical-specifications',
+          documentCode: 'MOSS-CAT-901-SPEC-001',
+        }),
+      );
     });
   });
 });

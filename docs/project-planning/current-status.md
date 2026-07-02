@@ -24,7 +24,7 @@
 ## Completed: Repository Gateway v2 — RFP-001 Routing-Aware Submission
 
 **Branch:** `feature/repository-gateway-v2-routing-aware-submission`
-**Tests:** 184 passing
+**Tests:** 221 passing
 **Build:** Clean
 
 ### What It Does
@@ -40,8 +40,15 @@
 - Writes `document.md` and `metadata.json` per approved version
 - Rejects duplicate approved versions at same routed path (HTTP 409)
 - Provides list, search, filter and retrieve endpoints (recursive scan — works with both old and new paths)
+- Updates Master Document Index on every approved submission:
+  - `[repositoryRoot]/master-document-index/master-document-index.json` (machine-readable)
+  - `[repositoryRoot]/master-document-index/master-document-index.md` (human-readable)
+- API response includes `indexUpdated: true` and `masterDocumentIndexPath`
 - Admin Web UI at `http://localhost:3001` (backward compatible — no new required fields)
 - Notion integration: **not connected** — local file storage only
+- Version Register: **not yet implemented**
+- Relationship updates: **not yet implemented**
+- Audit log: **not yet implemented**
 - Database/auth/WordPress/Zoho: **not added**
 
 ### RFP-001 Phases Completed
@@ -51,6 +58,7 @@
 | Phase 1 | Project Registry Models + `ProjectRegistryService` | ✅ Complete |
 | Phase 2 | Routing Engine + `RepositoryRoutingService` | ✅ Complete |
 | Phase 3 | Routing-Aware Document Submission | ✅ Complete |
+| Phase 4 | Master Document Index | ✅ Complete |
 
 ### How to Run
 

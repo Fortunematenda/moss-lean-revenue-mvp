@@ -20,7 +20,8 @@ Users create or receive document content from external sources (ChatGPT, Claude,
 8. System resolves the destination section via routing rules or documentType fallback map
 9. System builds RFP-001 storage path: `[repositoryRoot]/[sectionKey]/[documentType]/[documentCode]/[version]/`
 10. System stores the approved document and writes routing metadata into `metadata.json`
-11. System preserves version history — no existing approved version is ever overwritten
+11. **System updates the Master Document Index** — `master-document-index.json` and `master-document-index.md` under `[repositoryRoot]/master-document-index/`
+12. System preserves version history — no existing approved version is ever overwritten
 
 ## Approved-Only Rule
 
@@ -59,32 +60,37 @@ Repository Gateway v1 is designed as the foundation for:
 - **Zoho CRM** — document access events may be linked to opportunity records
 - **Future full MOSS platform** — Repository Gateway becomes the core knowledge layer
 
-## Implementation Status (v1)
+## Implementation Status (v2 — RFP-001)
 
 | Feature | Status |
 |---------|--------|
-| Validation rules (all 20 metadata fields) | ✅ Complete |
+| Validation rules (all metadata fields) | ✅ Complete |
 | Allowed status values (draft, review, approved, archived) | ✅ Complete |
-| Allowed sourcePlatform values | ✅ Complete |
+| Allowed sourcePlatform values (per Project Registry) | ✅ Complete |
 | Version format enforcement (`vMAJOR.MINOR`) | ✅ Complete |
 | Approved-only official storage | ✅ Complete |
 | `document.md` creation on approval | ✅ Complete |
-| `metadata.json` creation on approval | ✅ Complete |
+| `metadata.json` creation on approval (incl. routing fields) | ✅ Complete |
 | `documentId` generation (`documentCode__version`) | ✅ Complete |
 | Duplicate version conflict (HTTP 409) | ✅ Complete |
 | `documentContent` required for approved documents | ✅ Complete |
+| Project Registry (`ProjectRegistryService`) | ✅ Complete |
+| Routing Engine (`RepositoryRoutingService`) | ✅ Complete |
+| RFP-001 routing-aware storage path | ✅ Complete |
+| Master Document Index JSON + Markdown | ✅ Complete |
 | List stored approved documents | ✅ Complete |
 | Filter documents (10 filter fields) | ✅ Complete |
 | Retrieve document by `documentId` | ✅ Complete |
 | Retrieve document with `includeContent=true` | ✅ Complete |
 | Storage root via `REPOSITORY_STORAGE_ROOT` env | ✅ Complete |
+| Version Register | ⏳ Planned (Phase 5) |
+| Relationship updates | ⏳ Planned (Phase 6) |
+| Audit event persistence | ⏳ Planned |
+| Notion integration | ⏳ Planned |
 | PostgreSQL persistence | ⏳ Deferred |
 | Authentication / authorisation | ⏳ Deferred |
-| Frontend UI (Admin Web) | ⏳ Deferred |
 | WordPress integration | ⏳ Deferred |
 | Zoho CRM integration | ⏳ Deferred |
-| Direct AI platform extraction | ⏳ Deferred |
-| Audit event persistence | ⏳ Deferred |
 
 ## Documentation Index
 

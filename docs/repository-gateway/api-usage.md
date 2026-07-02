@@ -99,11 +99,36 @@ The `documentId` is included in:
     "storedFiles": {
       "documentPath": "storage/repository/.../v1.0/document.md",
       "metadataPath": "storage/repository/.../v1.0/metadata.json"
-    }
+    },
+    "indexUpdated": true,
+    "masterDocumentIndexPath": "storage/repository/physical-risk/moss/master-document-index/master-document-index.json"
   },
   "timestamp": "2026-07-02T..."
 }
 ```
+
+### Master Document Index
+
+Every approved document automatically updates the project's Master Document Index:
+
+| File | Path |
+|------|------|
+| JSON index | `[repositoryRoot]/master-document-index/master-document-index.json` |
+| Markdown index | `[repositoryRoot]/master-document-index/master-document-index.md` |
+
+**Example paths (MOSS project):**
+```
+storage/repository/physical-risk/moss/master-document-index/master-document-index.json
+storage/repository/physical-risk/moss/master-document-index/master-document-index.md
+```
+
+- The JSON is machine-readable and contains all indexed entries.
+- The Markdown renders as a human-readable table for demo and review.
+- Draft and review documents are **not** indexed.
+- If the same `documentId` is re-submitted, the entry is **updated** (not duplicated).
+- Entries are sorted by `documentCode` then `version`.
+
+---
 
 ### RFP-001 Storage Path Format
 
