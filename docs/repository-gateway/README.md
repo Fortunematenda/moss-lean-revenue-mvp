@@ -92,6 +92,7 @@ Repository Gateway v1 is designed as the foundation for:
 | `GET /governance/projects/:projectId/version-register` endpoint | ✅ Complete |
 | `GET /governance/projects/:projectId/document-relationships` endpoint | ✅ Complete |
 | `GET /governance/projects/:projectId/audit-log` endpoint | ✅ Complete |
+| End-to-End Demo Pack + Smoke Test Guide | ✅ Complete |
 | List stored approved documents | ✅ Complete |
 | Filter documents (10 filter fields) | ✅ Complete |
 | Retrieve document by `documentId` | ✅ Complete |
@@ -112,3 +113,4 @@ Repository Gateway v1 is designed as the foundation for:
 - [metadata-rules.md](./metadata-rules.md) — required metadata fields and definitions
 - [versioning-rules.md](./versioning-rules.md) — version numbering and immutability rules
 - [approval-workflow.md](./approval-workflow.md) — status states and approval process
+- [**demo-pack/README.md**](./demo-pack/README.md) — end-to-end demo pack and smoke test guide

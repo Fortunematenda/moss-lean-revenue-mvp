@@ -76,6 +76,7 @@
 - Admin Web UI at `http://localhost:3001` (backward compatible — no new required fields, `relationships` is optional)
 - Notion integration: **not connected** — local file storage only
 - Database/auth/WordPress/Zoho: **not added**
+- **RFP-001 local foundation is demo-ready** — see [demo-pack/README.md](../repository-gateway/demo-pack/README.md)
 
 ### RFP-001 Phases Completed
 
@@ -90,6 +91,7 @@
 | Phase 7 | Audit Log | ✅ Complete |
 | Phase 8 | Source, File-Type and Routing Rule Governance | ✅ Complete |
 | Phase 9 | Repository Governance Read APIs | ✅ Complete |
+| Phase 10 | End-to-End Demo Pack and Smoke Test Guide | ✅ Complete |
 
 ### How to Run
 

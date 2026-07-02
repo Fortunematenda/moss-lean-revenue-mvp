@@ -1,5 +1,10 @@
 # Repository Gateway v2 — Manual Test Examples (RFP-001 Routing-Aware)
 
+> **For a full PowerShell smoke test guide with sample payloads, see:**
+> [`demo-pack/smoke-test-guide.md`](./demo-pack/smoke-test-guide.md)
+>
+> Sample JSON payloads are in `demo-pack/sample-payloads/`.
+
 ## Prerequisites
 
 1. Start the API dev server:

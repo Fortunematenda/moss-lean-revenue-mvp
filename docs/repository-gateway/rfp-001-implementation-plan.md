@@ -2,7 +2,7 @@
 
 **Document:** rfp-001-implementation-plan.md
 **RFP Reference:** RFP-001 Multi-Project Repository Import Gateway v1.1
-**Status:** Phases 1–9 complete. Phase 10 planned.
+**Status:** Phases 1–10 complete. RFP-001 local foundation is demo-ready.
 
 ---
 
@@ -141,7 +141,13 @@ apps/api/src/modules/repository-gateway/
 
 ---
 
-## Phase 10 — Routing Engine Deep Integration
+## Phase 10 — End-to-End Demo Pack and Smoke Test Guide ✅ Complete
+
+Documentation-only phase. No new runtime code added. Created: `demo-pack/README.md`, `demo-script-for-wayne.md`, `smoke-test-guide.md`, `expected-files-on-disk.md`, `governance-read-api-checklist.md`, `demo-reset-notes.md`, `rfp-001-final-checkpoint.md`. Five sample JSON payloads created using unique demo document codes (`MOSS-DEMO-SPEC-001`, `MOSS-DEMO-DEC-001`, `MOSS-DEMO-DRAFT-001`). Smoke test guide uses PowerShell `Invoke-RestMethod`. All 442 existing tests continue to pass. Build clean.
+
+---
+
+## Phase 11 — Routing Engine Deep Integration (Planned)
 
 ### Purpose
 Further deepen the routing engine with support for: which project it belongs to, which section within that project, which repository provider, and what the final storage path should be.
