@@ -346,11 +346,6 @@ export default function SubmitDocumentTab({ onSubmitSuccess }: Props) {
                 <input className={styles.formInput} value={form.projectId} onChange={set('projectId')} />
               </div>
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Document Code</label>
-                <input className={styles.formInput} value={form.documentCode} onChange={set('documentCode')}
-                  placeholder="Auto-generated from document type" style={{ textTransform: 'uppercase' }} />
-              </div>
-              <div className={styles.formGroup}>
                 <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Module Code</label>
                 <input className={styles.formInput} value={form.moduleCode} onChange={set('moduleCode')} />
                 {errors.moduleCode && <span className={styles.formError}>{errors.moduleCode}</span>}
