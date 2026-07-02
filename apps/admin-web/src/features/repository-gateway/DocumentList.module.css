@@ -4,7 +4,10 @@
   border-radius: 10px;
   padding: 1.5rem;
   min-width: 0;
-  overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
+  /* Use clip instead of hidden so tableWrap scrollbar still renders */
+  overflow-x: clip;
 }
 
 .cardTitle {
@@ -74,8 +77,13 @@
 
 .tableWrap {
   overflow-x: auto;
-  /* Prevent table from pushing the card wider than its container */
-  max-width: 100%;
+  width: 100%;
+  /* negative margin trick: pull out of card padding so scrollbar sits flush */
+  margin-left: -1.5rem;
+  margin-right: -1.5rem;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+  box-sizing: border-box;
 }
 
 .table {
@@ -161,8 +169,9 @@
 }
 
 .actionCell {
-  overflow: visible !important;
+  overflow: visible;
   white-space: nowrap;
+  text-overflow: unset;
 }
 
 .viewBtn {

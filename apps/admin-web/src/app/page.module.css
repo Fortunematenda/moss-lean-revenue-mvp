@@ -12,6 +12,8 @@
   align-items: center;
   justify-content: space-between;
   height: 56px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .brand {
@@ -32,6 +34,8 @@
   background: #fff;
   border-bottom: 1px solid #e5e7eb;
   padding: 1.5rem 2rem;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .pageTitle {
@@ -71,6 +75,11 @@
   grid-template-columns: 360px 1fr;
   gap: 1.5rem;
   align-items: start;
+  min-width: 0;
+  width: 100%;
+}
+
+.columns > * {
   min-width: 0;
 }
 
