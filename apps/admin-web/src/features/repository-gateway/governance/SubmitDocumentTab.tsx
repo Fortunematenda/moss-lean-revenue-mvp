@@ -113,9 +113,10 @@ interface Props {
   onSubmitSuccess: () => void;
 }
 
-function generateDocumentCode(documentType: string, sequence: number = 1): string {
+function generateDocumentCode(documentType: string): string {
   const prefix = DOCUMENT_TYPE_PREFIXES[documentType] || 'DOC';
-  return `MOSS-${prefix}-${String(sequence).padStart(3, '0')}`;
+  const timestamp = Date.now().toString(36).toUpperCase();
+  return `MOSS-${prefix}-${timestamp}`;
 }
 
 function validate(f: FormValues): FormErrors {
