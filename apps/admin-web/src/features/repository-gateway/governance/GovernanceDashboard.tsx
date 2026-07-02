@@ -3,33 +3,39 @@
 import { useState } from 'react';
 import OverviewTab from './OverviewTab';
 import ProjectsTab from './ProjectsTab';
-import ValidationTab from './ValidationTab';
+import SubmitDocumentTab from './SubmitDocumentTab';
+import DemoSubmissionTab from './DemoSubmissionTab';
+import DocumentsTab from './DocumentsTab';
 import MasterIndexTab from './MasterIndexTab';
 import VersionRegisterTab from './VersionRegisterTab';
 import RelationshipsTab from './RelationshipsTab';
 import AuditLogTab from './AuditLogTab';
-import DemoSubmissionTab from './DemoSubmissionTab';
+import ValidationTab from './ValidationTab';
 import styles from './GovernanceDashboard.module.css';
 
 type TabId =
   | 'overview'
   | 'projects'
-  | 'validation'
+  | 'submit-document'
+  | 'demo-submission'
+  | 'documents'
   | 'master-index'
   | 'version-register'
   | 'relationships'
   | 'audit-log'
-  | 'demo-submission';
+  | 'validation';
 
 const TABS: { id: TabId; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'projects', label: 'Projects' },
-  { id: 'validation', label: 'Governance Validation' },
+  { id: 'submit-document', label: 'Submit Document' },
+  { id: 'demo-submission', label: '🚀 Demo Submission' },
+  { id: 'documents', label: 'Documents' },
   { id: 'master-index', label: 'Master Document Index' },
   { id: 'version-register', label: 'Version Register' },
   { id: 'relationships', label: 'Document Relationships' },
   { id: 'audit-log', label: 'Audit Log' },
-  { id: 'demo-submission', label: '🚀 Demo Submission' },
+  { id: 'validation', label: 'Governance Validation' },
 ];
 
 export default function GovernanceDashboard() {
@@ -77,12 +83,14 @@ export default function GovernanceDashboard() {
       <div className={styles.body}>
         {activeTab === 'overview' && <OverviewTab />}
         {activeTab === 'projects' && <ProjectsTab />}
-        {activeTab === 'validation' && <ValidationTab />}
+        {activeTab === 'submit-document' && <SubmitDocumentTab onSubmitSuccess={handleSubmitSuccess} />}
+        {activeTab === 'demo-submission' && <DemoSubmissionTab onSubmitSuccess={handleSubmitSuccess} />}
+        {activeTab === 'documents' && <DocumentsTab refreshSignal={refreshSignal} />}
         {activeTab === 'master-index' && <MasterIndexTab refreshSignal={refreshSignal} />}
         {activeTab === 'version-register' && <VersionRegisterTab refreshSignal={refreshSignal} />}
         {activeTab === 'relationships' && <RelationshipsTab refreshSignal={refreshSignal} />}
         {activeTab === 'audit-log' && <AuditLogTab refreshSignal={refreshSignal} />}
-        {activeTab === 'demo-submission' && <DemoSubmissionTab onSubmitSuccess={handleSubmitSuccess} />}
+        {activeTab === 'validation' && <ValidationTab />}
       </div>
     </div>
   );
