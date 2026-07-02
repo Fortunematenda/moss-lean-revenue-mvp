@@ -164,6 +164,11 @@ export default function SubmitDocumentTab({ onSubmitSuccess }: Props) {
     setResult(null);
   };
 
+  const resetForm = () => {
+    setForm(DEFAULT);
+    setErrors({});
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs = validate(form);
@@ -215,6 +220,7 @@ export default function SubmitDocumentTab({ onSubmitSuccess }: Props) {
         payload as Parameters<typeof createRepositoryDocument>[0]
       );
       const data = res.data;
+      resetForm();
       setResult({
         status: 'success',
         message: 'Document submitted successfully.',
@@ -225,7 +231,6 @@ export default function SubmitDocumentTab({ onSubmitSuccess }: Props) {
         versionRegisterUpdated: data?.versionRegisterUpdated,
         auditLogged: data?.auditLogged,
       });
-      reset();
       onSubmitSuccess();
     } catch (err: unknown) {
       const e = err as { status?: number; body?: { message?: string; error?: string } };
