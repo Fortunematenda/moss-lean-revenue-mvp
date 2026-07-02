@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { getGovernanceProjects, getRegistryValidation } from '@/lib/api';
 import type { ProjectConfig, RegistryValidationResult } from '../governance-types';
-import styles from './GovernanceDashboard.module.css';
+import StatCard from '@/components/ui/StatCard';
+import StatusBadge from '@/components/ui/StatusBadge';
 
 export default function OverviewTab() {
   const [project, setProject] = useState<ProjectConfig | null>(null);
@@ -27,89 +28,102 @@ export default function OverviewTab() {
 
   useEffect(() => { load(); }, []);
 
-  if (loading) return <div className={styles.loading}>Loading overview…</div>;
+  if (loading) return <div className="text-gray-500">Loading overview…</div>;
 
   return (
     <div>
-      {error && <div className={styles.errorBanner}>⚠ {error}</div>}
+      {error && (
+        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-red-800">
+          ⚠ {error}
+        </div>
+      )}
 
-      <div className={styles.refreshRow}>
-        <button className={styles.btn} onClick={load}>↺ Refresh</button>
+      <div className="mb-6 flex justify-end">
+        <button
+          onClick={load}
+          className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        >
+          ↺ Refresh
+        </button>
       </div>
 
-      <div className={styles.statGrid}>
-        <div className={styles.statCard}>
-          <div className={styles.statLabel}>API Connection</div>
-          <div className={styles.statValue}>
-            <span className={`${styles.badge} ${error ? styles.badgeRed : styles.badgeGreen}`}>
-              {error ? 'Offline' : 'Online'}
-            </span>
-          </div>
-        </div>
-        <div className={styles.statCard}>
-          <div className={styles.statLabel}>Governance Validation</div>
-          <div className={styles.statValue}>
-            {validation ? (
-              <span className={`${styles.badge} ${validation.valid ? styles.badgeGreen : styles.badgeRed}`}>
-                {validation.valid ? 'Valid' : 'Invalid'}
-              </span>
-            ) : '—'}
-          </div>
-        </div>
-        <div className={styles.statCard}>
-          <div className={styles.statLabel}>Project Count</div>
-          <div className={styles.statValue}>{validation?.projectCount ?? '—'}</div>
-        </div>
-        <div className={styles.statCard}>
-          <div className={styles.statLabel}>Directory Sections</div>
-          <div className={styles.statValue}>{project?.sections.length ?? '—'}</div>
-        </div>
+      <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard
+          title="API Connection"
+          value={error ? 'Offline' : 'Online'}
+          color={error ? 'red' : 'green'}
+        />
+        <StatCard
+          title="Governance Validation"
+          value={validation ? (validation.valid ? 'Valid' : 'Invalid') : '—'}
+          color={validation ? (validation.valid ? 'green' : 'red') : 'gray'}
+        />
+        <StatCard
+          title="Project Count"
+          value={validation?.projectCount ?? '—'}
+          color="blue"
+        />
+        <StatCard
+          title="Directory Sections"
+          value={project?.sections.length ?? '—'}
+          color="blue"
+        />
       </div>
 
       {project && (
         <>
-          <div className={styles.card}>
-            <div className={styles.cardTitle}>Project</div>
-            <div className={styles.statGrid}>
-              <div className={styles.statCard}>
-                <div className={styles.statLabel}>Project Name</div>
-                <div className={styles.statValue}>{project.projectName}</div>
+          <div className="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 className="mb-4 text-lg font-semibold text-gray-900">Project</h3>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div>
+                <div className="text-sm font-medium text-gray-500">Project Name</div>
+                <div className="mt-1 text-sm text-gray-900">{project.projectName}</div>
               </div>
-              <div className={styles.statCard}>
-                <div className={styles.statLabel}>Client</div>
-                <div className={styles.statValue}>{project.clientName}</div>
+              <div>
+                <div className="text-sm font-medium text-gray-500">Client</div>
+                <div className="mt-1 text-sm text-gray-900">{project.clientName}</div>
               </div>
-              <div className={styles.statCard}>
-                <div className={styles.statLabel}>Project ID</div>
-                <div className={`${styles.statValue} ${styles.mono}`}>{project.projectId}</div>
+              <div>
+                <div className="text-sm font-medium text-gray-500">Project ID</div>
+                <div className="mt-1 font-mono text-sm text-gray-900">{project.projectId}</div>
               </div>
-              <div className={styles.statCard}>
-                <div className={styles.statLabel}>Repository Provider</div>
-                <div className={styles.statValue}>{project.repositoryProvider}</div>
+              <div>
+                <div className="text-sm font-medium text-gray-500">Repository Provider</div>
+                <div className="mt-1 text-sm text-gray-900">{project.repositoryProvider}</div>
               </div>
-              <div className={styles.statCard}>
-                <div className={styles.statLabel}>Repository Root</div>
-                <div className={styles.monoPath} title={project.repositoryRoot}>
+              <div className="sm:col-span-2">
+                <div className="text-sm font-medium text-gray-500">Repository Root</div>
+                <div className="mt-1 font-mono text-sm text-gray-900 truncate" title={project.repositoryRoot}>
                   {project.repositoryRoot}
                 </div>
               </div>
             </div>
           </div>
 
-          <div className={styles.card}>
-            <div className={styles.cardTitle}>Allowed Sources</div>
-            <div className={styles.tagRow}>
+          <div className="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 className="mb-4 text-lg font-semibold text-gray-900">Allowed Sources</h3>
+            <div className="flex flex-wrap gap-2">
               {project.allowedSources.map((s) => (
-                <span key={s} className={styles.tag}>{s}</span>
+                <span
+                  key={s}
+                  className="rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-800"
+                >
+                  {s}
+                </span>
               ))}
             </div>
           </div>
 
-          <div className={styles.card}>
-            <div className={styles.cardTitle}>Allowed File Types</div>
-            <div className={styles.tagRow}>
+          <div className="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 className="mb-4 text-lg font-semibold text-gray-900">Allowed File Types</h3>
+            <div className="flex flex-wrap gap-2">
               {project.allowedFileTypes.map((f) => (
-                <span key={f} className={styles.tag}>{f}</span>
+                <span
+                  key={f}
+                  className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-800"
+                >
+                  {f}
+                </span>
               ))}
             </div>
           </div>
@@ -117,29 +131,27 @@ export default function OverviewTab() {
       )}
 
       {validation && (
-        <div className={styles.card}>
-          <div className={styles.cardTitle}>Governance Validation</div>
-          <div className={styles.statGrid}>
-            <div className={styles.statCard}>
-              <div className={styles.statLabel}>Status</div>
-              <div className={styles.statValue}>
-                <span className={`${styles.badge} ${validation.valid ? styles.badgeGreen : styles.badgeRed}`}>
-                  {validation.valid ? '✓ Valid' : '✗ Invalid'}
-                </span>
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 className="mb-4 text-lg font-semibold text-gray-900">Governance Validation</h3>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <div className="text-sm font-medium text-gray-500">Status</div>
+              <div className="mt-1">
+                <StatusBadge status={validation.valid ? 'valid' : 'invalid'} />
               </div>
             </div>
-            <div className={styles.statCard}>
-              <div className={styles.statLabel}>Errors</div>
-              <div className={styles.statValue}>{validation.errors.length}</div>
+            <div>
+              <div className="text-sm font-medium text-gray-500">Errors</div>
+              <div className="mt-1 text-sm text-gray-900">{validation.errors.length}</div>
             </div>
-            <div className={styles.statCard}>
-              <div className={styles.statLabel}>Warnings</div>
-              <div className={styles.statValue}>{validation.warnings.length}</div>
+            <div>
+              <div className="text-sm font-medium text-gray-500">Warnings</div>
+              <div className="mt-1 text-sm text-gray-900">{validation.warnings.length}</div>
             </div>
-            <div className={styles.statCard}>
-              <div className={styles.statLabel}>Validated At</div>
-              <div className={styles.statValue} style={{ fontSize: '0.78rem' }}>
-                {new Date(validation.validatedAt).toLocaleTimeString()}
+            <div>
+              <div className="text-sm font-medium text-gray-500">Validated At</div>
+              <div className="mt-1 text-xs text-gray-900">
+                {new Date(validation.validatedAt).toLocaleString()}
               </div>
             </div>
           </div>

@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import DocumentList from '../DocumentList';
 import DocumentDetail from '../DocumentDetail';
-import styles from './GovernanceDashboard.module.css';
 
 interface Props {
   refreshSignal?: number;
@@ -14,9 +13,9 @@ export default function DocumentsTab({ refreshSignal }: Props) {
 
   return (
     <div>
-      <div className={styles.card} style={{ marginBottom: '1.25rem' }}>
-        <div className={styles.sectionHeading}>Documents (v1 List)</div>
-        <p className={styles.sectionSubheading}>
+      <div className="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h3 className="mb-2 text-lg font-semibold text-gray-900">Documents (v1 List)</h3>
+        <p className="text-sm text-gray-600">
           Search and browse all documents submitted through the Repository Gateway. Filter by code,
           title, module, type, version, source, or tag. Click "View" to see full document details.
         </p>

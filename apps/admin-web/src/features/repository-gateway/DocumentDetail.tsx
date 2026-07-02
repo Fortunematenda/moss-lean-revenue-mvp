@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { getRepositoryDocument } from '@/lib/api';
 import type { RepositoryDocumentDetail } from './types';
-import styles from './DocumentDetail.module.css';
+import StatusBadge from '@/components/ui/StatusBadge';
 
 interface Props {
   documentId: string;
@@ -30,131 +30,124 @@ export default function DocumentDetail({ documentId, onClose }: Props) {
       .finally(() => setLoading(false));
   }, [documentId]);
 
-  const statusClass = (s: string) => {
-    if (s === 'approved') return styles.approved;
-    if (s === 'draft') return styles.draft;
-    if (s === 'review') return styles.review;
-    return styles.archived;
-  };
-
   return (
-    <div className={styles.overlay} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className={styles.panel}>
-        <div className={styles.header}>
-          <div className={styles.title}>{doc?.documentTitle ?? 'Document Detail'}</div>
-          <button className={styles.closeBtn} onClick={onClose} aria-label="Close">✕</button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-xl bg-white shadow-xl">
+        <div className="flex items-center justify-between border-b border-slate-200 p-6">
+          <h3 className="text-lg font-semibold text-gray-900">{doc?.documentTitle ?? 'Document Detail'}</h3>
+          <button className="rounded-lg p-2 text-gray-500 hover:bg-slate-100" onClick={onClose} aria-label="Close">✕</button>
         </div>
 
-        <div className={styles.body}>
-          {loading && <div className={styles.loading}>Loading document…</div>}
-          {error && <div className={styles.errorBox}>✗ {error}</div>}
+        <div className="p-6">
+          {loading && <div className="text-gray-500">Loading document…</div>}
+          {error && <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-800">✗ {error}</div>}
 
           {!loading && !error && doc && (
             <>
-              <div className={styles.sectionTitle}>Identity</div>
-              <div className={styles.metaGrid}>
-                <div className={styles.metaItem}>
-                  <span className={styles.metaKey}>Document ID</span>
-                  <span className={`${styles.metaVal} ${styles.idCode}`}>{doc.documentId}</span>
+              <h4 className="mb-4 text-sm font-semibold text-gray-900">Identity</h4>
+              <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <div className="text-sm font-medium text-gray-500">Document ID</div>
+                  <div className="mt-1 font-mono text-xs text-slate-700">{doc.documentId}</div>
                 </div>
-                <div className={styles.metaItem}>
-                  <span className={styles.metaKey}>Document Code</span>
-                  <span className={styles.metaVal}>{doc.documentCode}</span>
+                <div>
+                  <div className="text-sm font-medium text-gray-500">Document Code</div>
+                  <div className="mt-1 font-mono text-sm text-slate-700">{doc.documentCode}</div>
                 </div>
-                <div className={styles.metaItem}>
-                  <span className={styles.metaKey}>Version</span>
-                  <span className={styles.metaVal}>{doc.version}</span>
+                <div>
+                  <div className="text-sm font-medium text-gray-500">Version</div>
+                  <div className="mt-1 text-sm text-slate-700">{doc.version}</div>
                 </div>
-                <div className={styles.metaItem}>
-                  <span className={styles.metaKey}>Status</span>
-                  <span className={`${styles.badge} ${statusClass(doc.status)}`}>{doc.status}</span>
-                </div>
-              </div>
-
-              <div className={styles.sectionTitle}>Classification</div>
-              <div className={styles.metaGrid}>
-                <div className={styles.metaItem}>
-                  <span className={styles.metaKey}>Module</span>
-                  <span className={styles.metaVal}>{doc.moduleCode} — {doc.moduleName}</span>
-                </div>
-                <div className={styles.metaItem}>
-                  <span className={styles.metaKey}>Sub-Module</span>
-                  <span className={styles.metaVal}>{doc.subModuleCode} — {doc.subModuleName}</span>
-                </div>
-                <div className={styles.metaItem}>
-                  <span className={styles.metaKey}>Chapter</span>
-                  <span className={styles.metaVal}>{doc.chapterCode} — {doc.chapterName}</span>
-                </div>
-                <div className={styles.metaItem}>
-                  <span className={styles.metaKey}>Document Type</span>
-                  <span className={styles.metaVal}>{doc.documentType}</span>
-                </div>
-                <div className={styles.metaItem}>
-                  <span className={styles.metaKey}>Source Platform</span>
-                  <span className={styles.metaVal}>{doc.sourcePlatform}</span>
-                </div>
-                <div className={styles.metaItem}>
-                  <span className={styles.metaKey}>Project</span>
-                  <span className={styles.metaVal}>{doc.projectName}</span>
-                </div>
-                <div className={styles.metaItem}>
-                  <span className={styles.metaKey}>Client</span>
-                  <span className={styles.metaVal}>{doc.clientName}</span>
+                <div>
+                  <div className="text-sm font-medium text-gray-500">Status</div>
+                  <div className="mt-1"><StatusBadge status={doc.status} /></div>
                 </div>
               </div>
 
-              <div className={styles.sectionTitle}>People &amp; Dates</div>
-              <div className={styles.metaGrid}>
-                <div className={styles.metaItem}>
-                  <span className={styles.metaKey}>Created By</span>
-                  <span className={styles.metaVal}>{doc.createdBy}</span>
+              <h4 className="mb-4 text-sm font-semibold text-gray-900">Classification</h4>
+              <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <div className="text-sm font-medium text-gray-500">Module</div>
+                  <div className="mt-1 text-sm text-slate-700">{doc.moduleCode} — {doc.moduleName}</div>
                 </div>
-                <div className={styles.metaItem}>
-                  <span className={styles.metaKey}>Approved By</span>
-                  <span className={styles.metaVal}>{doc.approvedBy ?? '—'}</span>
+                <div>
+                  <div className="text-sm font-medium text-gray-500">Sub-Module</div>
+                  <div className="mt-1 text-sm text-slate-700">{doc.subModuleCode} — {doc.subModuleName}</div>
                 </div>
-                <div className={styles.metaItem}>
-                  <span className={styles.metaKey}>Date Created</span>
-                  <span className={styles.metaVal}>{doc.dateCreated}</span>
+                <div>
+                  <div className="text-sm font-medium text-gray-500">Chapter</div>
+                  <div className="mt-1 text-sm text-slate-700">{doc.chapterCode} — {doc.chapterName}</div>
                 </div>
-                <div className={styles.metaItem}>
-                  <span className={styles.metaKey}>Date Approved</span>
-                  <span className={styles.metaVal}>{doc.dateApproved ?? '—'}</span>
+                <div>
+                  <div className="text-sm font-medium text-gray-500">Document Type</div>
+                  <div className="mt-1 text-sm text-slate-700">{doc.documentType}</div>
                 </div>
-                <div className={styles.metaItem}>
-                  <span className={styles.metaKey}>Stored At</span>
-                  <span className={styles.metaVal}>{doc.createdAt}</span>
+                <div>
+                  <div className="text-sm font-medium text-gray-500">Source Platform</div>
+                  <div className="mt-1 text-sm text-slate-700">{doc.sourcePlatform}</div>
+                </div>
+                <div>
+                  <div className="text-sm font-medium text-gray-500">Project</div>
+                  <div className="mt-1 text-sm text-slate-700">{doc.projectName}</div>
+                </div>
+                <div>
+                  <div className="text-sm font-medium text-gray-500">Client</div>
+                  <div className="mt-1 text-sm text-slate-700">{doc.clientName}</div>
                 </div>
               </div>
 
-              <div className={styles.sectionTitle}>Summary &amp; Tags</div>
-              <div className={styles.metaGrid}>
-                <div className={`${styles.metaItem}`} style={{ gridColumn: '1 / -1' }}>
-                  <span className={styles.metaKey}>Summary</span>
-                  <span className={styles.metaVal}>{doc.summary}</span>
+              <h4 className="mb-4 text-sm font-semibold text-gray-900">People & Dates</h4>
+              <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <div className="text-sm font-medium text-gray-500">Created By</div>
+                  <div className="mt-1 text-sm text-slate-700">{doc.createdBy}</div>
+                </div>
+                <div>
+                  <div className="text-sm font-medium text-gray-500">Approved By</div>
+                  <div className="mt-1 text-sm text-slate-700">{doc.approvedBy ?? '—'}</div>
+                </div>
+                <div>
+                  <div className="text-sm font-medium text-gray-500">Date Created</div>
+                  <div className="mt-1 text-sm text-slate-700">{doc.dateCreated}</div>
+                </div>
+                <div>
+                  <div className="text-sm font-medium text-gray-500">Date Approved</div>
+                  <div className="mt-1 text-sm text-slate-700">{doc.dateApproved ?? '—'}</div>
+                </div>
+                <div>
+                  <div className="text-sm font-medium text-gray-500">Stored At</div>
+                  <div className="mt-1 text-sm text-slate-700">{doc.createdAt}</div>
+                </div>
+              </div>
+
+              <h4 className="mb-4 text-sm font-semibold text-gray-900">Summary & Tags</h4>
+              <div className="mb-6 grid grid-cols-1 gap-4">
+                <div>
+                  <div className="text-sm font-medium text-gray-500">Summary</div>
+                  <div className="mt-1 text-sm text-slate-700">{doc.summary}</div>
                 </div>
               </div>
               {doc.tags?.length > 0 && (
-                <div className={styles.tags}>
-                  {doc.tags.map((t) => <span key={t} className={styles.tag}>{t}</span>)}
+                <div className="mb-6 flex flex-wrap gap-2">
+                  {doc.tags.map((t) => <span key={t} className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-800">{t}</span>)}
                 </div>
               )}
 
-              <div className={styles.sectionTitle}>Storage Path</div>
-              <div className={styles.pathCode}>{doc.storagePath}</div>
+              <h4 className="mb-4 text-sm font-semibold text-gray-900">Storage Path</h4>
+              <div className="mb-6 font-mono text-xs text-slate-500">{doc.storagePath}</div>
 
               {doc.documentContent && (
                 <>
-                  <div className={styles.sectionTitle}>Document Content</div>
-                  <pre className={styles.contentBox}>{doc.documentContent}</pre>
+                  <h4 className="mb-4 text-sm font-semibold text-gray-900">Document Content</h4>
+                  <pre className="mb-6 overflow-x-auto rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">{doc.documentContent}</pre>
                 </>
               )}
             </>
           )}
         </div>
 
-        <div className={styles.footer}>
-          <button className={styles.closeFooterBtn} onClick={onClose}>Close</button>
+        <div className="flex justify-end border-t border-slate-200 p-6">
+          <button className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-slate-50" onClick={onClose}>Close</button>
         </div>
       </div>
     </div>

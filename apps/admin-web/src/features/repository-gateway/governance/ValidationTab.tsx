@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { getRegistryValidation } from '@/lib/api';
 import type { RegistryValidationResult } from '../governance-types';
-import styles from './GovernanceDashboard.module.css';
 
 export default function ValidationTab() {
   const [result, setResult] = useState<RegistryValidationResult | null>(null);
@@ -24,58 +23,69 @@ export default function ValidationTab() {
 
   useEffect(() => { load(); }, []);
 
-  if (loading) return <div className={styles.loading}>Validating registry…</div>;
+  if (loading) return <div className="text-gray-500">Validating registry…</div>;
 
   return (
     <div>
-      {error && <div className={styles.errorBanner}>⚠ {error}</div>}
-      <div className={styles.refreshRow}>
-        <button className={styles.btn} onClick={load}>↺ Re-validate</button>
+      {error && (
+        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-red-800">
+          ⚠ {error}
+        </div>
+      )}
+      <div className="mb-6 flex justify-end">
+        <button
+          onClick={load}
+          className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        >
+          ↺ Re-validate
+        </button>
       </div>
 
       {result && (
         <>
-          <div className={styles.statGrid} style={{ marginBottom: '1.25rem' }}>
-            <div className={styles.statCard}>
-              <div className={styles.statLabel}>Status</div>
-              <div className={styles.statValue}>
-                <span className={`${styles.badge} ${result.valid ? styles.badgeGreen : styles.badgeRed}`} style={{ fontSize: '0.9rem', padding: '0.3rem 0.75rem' }}>
+          <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="text-sm font-medium text-gray-500">Status</div>
+              <div className="mt-1">
+                <span className={`rounded-full px-3 py-1 text-sm font-medium ${
+                  result.valid ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
+                }`}>
                   {result.valid ? '✓ Valid' : '✗ Invalid'}
                 </span>
               </div>
             </div>
-            <div className={styles.statCard}>
-              <div className={styles.statLabel}>Projects Validated</div>
-              <div className={styles.statValue}>{result.projectCount}</div>
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="text-sm font-medium text-gray-500">Projects Validated</div>
+              <div className="mt-1 text-sm text-gray-900">{result.projectCount}</div>
             </div>
-            <div className={styles.statCard}>
-              <div className={styles.statLabel}>Errors</div>
-              <div className={styles.statValue} style={{ color: result.errors.length > 0 ? '#991b1b' : '#065f46' }}>
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="text-sm font-medium text-gray-500">Errors</div>
+              <div className={`mt-1 text-sm ${result.errors.length > 0 ? 'text-red-700' : 'text-emerald-700'}`}>
                 {result.errors.length}
               </div>
             </div>
-            <div className={styles.statCard}>
-              <div className={styles.statLabel}>Warnings</div>
-              <div className={styles.statValue} style={{ color: result.warnings.length > 0 ? '#854d0e' : '#065f46' }}>
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="text-sm font-medium text-gray-500">Warnings</div>
+              <div className={`mt-1 text-sm ${result.warnings.length > 0 ? 'text-amber-700' : 'text-emerald-700'}`}>
                 {result.warnings.length}
               </div>
             </div>
-            <div className={styles.statCard}>
-              <div className={styles.statLabel}>Validated At</div>
-              <div className={styles.statValue} style={{ fontSize: '0.78rem' }}>
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="text-sm font-medium text-gray-500">Validated At</div>
+              <div className="mt-1 text-xs text-gray-900">
                 {new Date(result.validatedAt).toLocaleString()}
               </div>
             </div>
           </div>
 
           {result.errors.length > 0 && (
-            <div className={styles.card} style={{ marginBottom: '1rem' }}>
-              <div className={styles.cardTitle}>Errors ({result.errors.length})</div>
-              <div className={styles.validationList}>
+            <div className="mb-6 rounded-xl border border-red-200 bg-white p-6 shadow-sm">
+              <h3 className="mb-4 text-lg font-semibold text-gray-900">Errors ({result.errors.length})</h3>
+              <div className="space-y-2">
                 {result.errors.map((e, i) => (
-                  <div key={i} className={`${styles.validationItem} ${styles.validationItemError}`}>
+                  <div key={i} className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900">
                     <strong>[{e.code}]</strong> {e.message}
-                    {e.projectId && <span style={{ marginLeft: '0.5rem', opacity: 0.7 }}>({e.projectId})</span>}
+                    {e.projectId && <span className="ml-2 opacity-70">({e.projectId})</span>}
                   </div>
                 ))}
               </div>
@@ -83,13 +93,13 @@ export default function ValidationTab() {
           )}
 
           {result.warnings.length > 0 && (
-            <div className={styles.card} style={{ marginBottom: '1rem' }}>
-              <div className={styles.cardTitle}>Warnings ({result.warnings.length})</div>
-              <div className={styles.validationList}>
+            <div className="mb-6 rounded-xl border border-amber-200 bg-white p-6 shadow-sm">
+              <h3 className="mb-4 text-lg font-semibold text-gray-900">Warnings ({result.warnings.length})</h3>
+              <div className="space-y-2">
                 {result.warnings.map((w, i) => (
-                  <div key={i} className={`${styles.validationItem} ${styles.validationItemWarn}`}>
+                  <div key={i} className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
                     <strong>[{w.code}]</strong> {w.message}
-                    {w.projectId && <span style={{ marginLeft: '0.5rem', opacity: 0.7 }}>({w.projectId})</span>}
+                    {w.projectId && <span className="ml-2 opacity-70">({w.projectId})</span>}
                   </div>
                 ))}
               </div>
@@ -97,11 +107,11 @@ export default function ValidationTab() {
           )}
 
           {result.valid && result.errors.length === 0 && result.warnings.length === 0 && (
-            <div className={styles.card}>
-              <div style={{ textAlign: 'center', padding: '1.5rem', color: '#065f46' }}>
-                <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>✓</div>
-                <div style={{ fontWeight: 700 }}>Registry is clean</div>
-                <div style={{ fontSize: '0.82rem', color: '#6b7280', marginTop: '0.25rem' }}>
+            <div className="rounded-xl border border-emerald-200 bg-white p-6 shadow-sm">
+              <div className="text-center py-6 text-emerald-700">
+                <div className="mb-2 text-4xl">✓</div>
+                <div className="text-lg font-bold">Registry is clean</div>
+                <div className="mt-1 text-sm text-gray-600">
                   All 36 governance rules passed with no errors or warnings.
                 </div>
               </div>

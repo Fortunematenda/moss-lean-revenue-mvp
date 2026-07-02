@@ -3,19 +3,9 @@
 import { useEffect, useState } from 'react';
 import { getMasterDocumentIndex } from '@/lib/api';
 import type { MasterDocumentIndex } from '../governance-types';
-import styles from './GovernanceDashboard.module.css';
+import StatusBadge from '@/components/ui/StatusBadge';
 
 const PROJECT_ID = 'physical-risk-moss';
-
-function statusBadgeClass(status: string): string {
-  switch (status) {
-    case 'approved': return styles.badgeGreen;
-    case 'draft': return styles.badgeYellow;
-    case 'review': return styles.badgeBlue;
-    case 'archived': return styles.badgeGray;
-    default: return styles.badgeGray;
-  }
-}
 
 interface Props { refreshSignal?: number; }
 
@@ -41,34 +31,47 @@ export default function MasterIndexTab({ refreshSignal }: Props) {
 
   useEffect(() => { load(); }, [refreshSignal]);
 
-  if (loading) return <div className={styles.loading}>Loading Master Document Index…</div>;
+  if (loading) return <div className="text-gray-500">Loading Master Document Index…</div>;
 
   return (
     <div>
-      {error && <div className={styles.errorBanner}>⚠ {error}</div>}
-      <div className={styles.refreshRow}>
-        <button className={styles.btn} onClick={load}>↺ Refresh</button>
+      {error && (
+        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-red-800">
+          ⚠ {error}
+        </div>
+      )}
+      <div className="mb-6 flex justify-end">
+        <button
+          onClick={load}
+          className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        >
+          ↺ Refresh
+        </button>
       </div>
 
-      {path && <div className={styles.path}>📄 {path}</div>}
+      {path && (
+        <div className="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-3 font-mono text-sm text-gray-700">
+          📄 {path}
+        </div>
+      )}
 
       {index && (
-        <div className={styles.statGrid} style={{ marginBottom: '1rem' }}>
-          <div className={styles.statCard}>
-            <div className={styles.statLabel}>Project</div>
-            <div className={styles.statValue}>{index.projectName}</div>
+        <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="text-sm font-medium text-gray-500">Project</div>
+            <div className="mt-1 text-sm text-gray-900">{index.projectName}</div>
           </div>
-          <div className={styles.statCard}>
-            <div className={styles.statLabel}>Client</div>
-            <div className={styles.statValue}>{index.clientName}</div>
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="text-sm font-medium text-gray-500">Client</div>
+            <div className="mt-1 text-sm text-gray-900">{index.clientName}</div>
           </div>
-          <div className={styles.statCard}>
-            <div className={styles.statLabel}>Total Documents</div>
-            <div className={styles.statValue}>{index.totalDocuments}</div>
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="text-sm font-medium text-gray-500">Total Documents</div>
+            <div className="mt-1 text-sm text-gray-900">{index.totalDocuments}</div>
           </div>
-          <div className={styles.statCard}>
-            <div className={styles.statLabel}>Last Updated</div>
-            <div className={styles.statValue} style={{ fontSize: '0.78rem' }}>
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="text-sm font-medium text-gray-500">Last Updated</div>
+            <div className="mt-1 text-xs text-gray-900">
               {new Date(index.lastUpdatedAt).toLocaleString()}
             </div>
           </div>
@@ -76,49 +79,61 @@ export default function MasterIndexTab({ refreshSignal }: Props) {
       )}
 
       {!index || index.entries.length === 0 ? (
-        <div className={styles.emptyState}>
-          <div className={styles.emptyIcon}>📋</div>
-          <div>No approved documents have been submitted yet.</div>
-          <div style={{ fontSize: '0.8rem', marginTop: '0.4rem' }}>
-            Use the Demo Submission tab to submit your first document.
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-8 text-center">
+          <div className="mb-2 text-4xl">📋</div>
+          <div className="text-gray-700">No approved documents have been submitted yet.</div>
+          <div className="mt-2 text-sm text-gray-500">
+            Use the Submit Document tab to submit your first document.
           </div>
         </div>
       ) : (
-        <div className={styles.card} style={{ padding: '0' }}>
-          <div style={{ overflowX: 'auto' }}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Document Code</th>
-                  <th>Title</th>
-                  <th>Type</th>
-                  <th>Version</th>
-                  <th>Status</th>
-                  <th>Section</th>
-                  <th>Storage Path</th>
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+          <table className="min-w-full divide-y divide-slate-200">
+            <thead className="bg-slate-50">
+              <tr>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Document Code</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Title</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Type</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Version</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Status</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Section</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Storage Path</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200 bg-white">
+              {index.entries.map((e) => (
+                <tr key={e.documentId} className="hover:bg-slate-50">
+                  <td className="whitespace-nowrap px-4 py-3 text-sm text-slate-700">
+                    <span className="font-mono text-xs">{e.documentCode}</span>
+                  </td>
+                  <td className="max-w-[240px] truncate px-4 py-3 text-sm text-slate-700" title={e.documentTitle}>
+                    {e.documentTitle}
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-sm text-slate-700">
+                    <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-800">
+                      {e.documentType}
+                    </span>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-sm text-slate-700">
+                    <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800">
+                      {e.version}
+                    </span>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-sm text-slate-700">
+                    <StatusBadge status={e.status} />
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-sm text-slate-700">
+                    <span className="font-mono text-xs">{e.sectionKey ?? '—'}</span>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-sm text-slate-700">
+                    <span className="max-w-[420px] truncate font-mono text-xs text-slate-500" title={e.storagePath}>
+                      {e.storagePath}
+                    </span>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                {index.entries.map((e) => (
-                  <tr key={e.documentId}>
-                    <td><span className={styles.mono}>{e.documentCode}</span></td>
-                    <td style={{ maxWidth: '240px' }}>{e.documentTitle}</td>
-                    <td><span className={styles.tag}>{e.documentType}</span></td>
-                    <td><span className={`${styles.badge} ${styles.badgeBlue}`}>{e.version}</span></td>
-                    <td>
-                      <span className={`${styles.badge} ${statusBadgeClass(e.status)}`}>{e.status}</span>
-                    </td>
-                    <td><span className={styles.mono} style={{ fontSize: '0.75rem' }}>{e.sectionKey ?? '—'}</span></td>
-                    <td>
-                      <span className={styles.monoPath} title={e.storagePath}>
-                        {e.storagePath}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
     </div>

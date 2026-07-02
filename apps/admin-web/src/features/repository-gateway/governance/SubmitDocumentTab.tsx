@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { createRepositoryDocument } from '@/lib/api';
 import type { CreateDocumentResponse } from '../types';
 import type { ApiResponse } from '../types';
-import styles from './GovernanceDashboard.module.css';
+import StatusBadge from '@/components/ui/StatusBadge';
 
 const DOCUMENT_CATEGORIES = [
   'Methodology', 'Specification', 'Decision Record', 'Standard Operating Procedure',
@@ -255,136 +255,127 @@ export default function SubmitDocumentTab({ onSubmitSuccess }: Props) {
 
   return (
     <div>
-      <div className={styles.infoCallout}>
-        Use this form to send approved or draft documents into the Repository Gateway. Approved documents are validated, routed, stored, indexed, versioned, and audited.
+      <div className="mb-6 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
+        Approved documents are validated, routed, stored, indexed, versioned, related, and audited by the Repository Gateway.
       </div>
 
       <form onSubmit={handleSubmit} noValidate>
-        {/* ── Primary Fields ── */}
-        <div className={styles.card}>
-          <div className={styles.sectionHeading}>Document Details</div>
-          <div className={styles.formGrid}>
-            <div className={styles.formGroup}>
-              <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Project</label>
-              <input className={styles.formInput} value={form.projectName} onChange={set('projectName')} />
+        {/* Primary Fields */}
+        <div className="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 className="mb-4 text-lg font-semibold text-gray-900">Document Details</h3>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Project</label>
+              <input className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" value={form.projectName} onChange={set('projectName')} />
             </div>
-            <div className={styles.formGroup}>
-              <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Document Title</label>
-              <input className={styles.formInput} value={form.documentTitle} onChange={set('documentTitle')}
-                placeholder="e.g. Physical Risk Methodology v3" />
-              {errors.documentTitle && <span className={styles.formError}>{errors.documentTitle}</span>}
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Document Title <span className="text-red-500">*</span></label>
+              <input className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" value={form.documentTitle} onChange={set('documentTitle')} placeholder="e.g. Physical Risk Methodology v3" />
+              {errors.documentTitle && <span className="mt-1 text-xs text-red-600">{errors.documentTitle}</span>}
             </div>
-            <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Document Category</label>
-              <select className={styles.formSelect} value={form.documentCategory} onChange={set('documentCategory')}>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Document Category</label>
+              <select className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" value={form.documentCategory} onChange={set('documentCategory')}>
                 {DOCUMENT_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
-            <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Document Type</label>
-              <select className={styles.formSelect} value={form.documentType} onChange={set('documentType')}>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Document Type</label>
+              <select className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" value={form.documentType} onChange={set('documentType')}>
                 {DOCUMENT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
               </select>
             </div>
-            <div className={styles.formGroup}>
-              <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Version</label>
-              <input className={styles.formInput} value={form.version} onChange={set('version')}
-                placeholder="e.g. v1.0" />
-              {errors.version && <span className={styles.formError}>{errors.version}</span>}
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Version <span className="text-red-500">*</span></label>
+              <input className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" value={form.version} onChange={set('version')} placeholder="e.g. v1.0" />
+              {errors.version && <span className="mt-1 text-xs text-red-600">{errors.version}</span>}
             </div>
-            <div className={styles.formGroup}>
-              <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Status</label>
-              <select className={styles.formSelect} value={form.status} onChange={set('status')}>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Status <span className="text-red-500">*</span></label>
+              <select className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" value={form.status} onChange={set('status')}>
                 <option value="draft">draft</option>
                 <option value="review">review</option>
                 <option value="approved">approved</option>
                 <option value="archived">archived</option>
               </select>
             </div>
-            <div className={styles.formGroup}>
-              <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Source</label>
-              <select className={styles.formSelect} value={form.sourcePlatform} onChange={set('sourcePlatform')}>
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Source <span className="text-red-500">*</span></label>
+              <select className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" value={form.sourcePlatform} onChange={set('sourcePlatform')}>
                 {SOURCES.map((s) => <option key={s} value={s}>{s.replace('-', ' ').replace(/\b\w/g, (c) => c.toUpperCase())}</option>)}
               </select>
             </div>
-            <div className={styles.formGroup}>
-              <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Author</label>
-              <input className={styles.formInput} value={form.author} onChange={set('author')}
-                placeholder="e.g. Wayne Smith" />
-              {errors.author && <span className={styles.formError}>{errors.author}</span>}
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Author <span className="text-red-500">*</span></label>
+              <input className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" value={form.author} onChange={set('author')} placeholder="e.g. Wayne Smith" />
+              {errors.author && <span className="mt-1 text-xs text-red-600">{errors.author}</span>}
             </div>
-            <div className={styles.formGroup}>
-              <label className={`${styles.formLabel} ${isApproved ? styles.formLabelRequired : ''}`}>Approved By</label>
-              <input className={styles.formInput} value={form.approvedBy} onChange={set('approvedBy')}
-                placeholder="e.g. Wayne Smith" disabled={!isApproved} />
-              {errors.approvedBy && <span className={styles.formError}>{errors.approvedBy}</span>}
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Approved By {isApproved && <span className="text-red-500">*</span>}</label>
+              <input className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 disabled:bg-gray-100 disabled:text-gray-500" value={form.approvedBy} onChange={set('approvedBy')} placeholder="e.g. Wayne Smith" disabled={!isApproved} />
+              {errors.approvedBy && <span className="mt-1 text-xs text-red-600">{errors.approvedBy}</span>}
             </div>
-            <div className={`${styles.formGroup} ${styles.formGridFull}`}>
-              <label className={styles.formLabel}>Tags</label>
-              <input className={styles.formInput} value={form.tags} onChange={set('tags')}
-                placeholder="Comma-separated: methodology, physical-risk, climate" />
+            <div className="sm:col-span-2">
+              <label className="block text-sm font-medium text-gray-700">Tags</label>
+              <input className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" value={form.tags} onChange={set('tags')} placeholder="Comma-separated: methodology, physical-risk, climate" />
             </div>
-            <div className={`${styles.formGroup} ${styles.formGridFull}`}>
-              <label className={`${styles.formLabel} ${isApproved ? styles.formLabelRequired : ''}`}>
-                Document Content
-              </label>
-              <textarea className={styles.formTextarea} value={form.documentContent} onChange={set('documentContent')}
-                rows={8} placeholder="# Document Title&#10;&#10;## Section 1&#10;&#10;Content here..." />
-              {errors.documentContent && <span className={styles.formError}>{errors.documentContent}</span>}
+            <div className="sm:col-span-2">
+              <label className="block text-sm font-medium text-gray-700">Document Content {isApproved && <span className="text-red-500">*</span>}</label>
+              <textarea className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" value={form.documentContent} onChange={set('documentContent')} rows={8} placeholder="# Document Title&#10;&#10;## Section 1&#10;&#10;Content here..." />
+              {errors.documentContent && <span className="mt-1 text-xs text-red-600">{errors.documentContent}</span>}
             </div>
           </div>
         </div>
 
-        {/* ── Advanced Metadata ── */}
-        <div className={styles.card} style={{ marginTop: '1.25rem' }}>
+        {/* Advanced Metadata */}
+        <div className="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <button
             type="button"
-            className={styles.expandBtn}
+            className="text-sm font-medium text-gray-600 hover:text-gray-900"
             onClick={() => setShowAdvanced((s) => !s)}
-            style={{ fontSize: '0.85rem', padding: '0.4rem 0.8rem', marginBottom: showAdvanced ? '1rem' : 0 }}
           >
             {showAdvanced ? 'Hide Advanced Metadata ▲' : 'Show Advanced Metadata ▼'}
           </button>
 
           {showAdvanced && (
-            <div className={styles.formGrid}>
-              <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Project ID</label>
-                <input className={styles.formInput} value={form.projectId} onChange={set('projectId')} />
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Project ID</label>
+                <input className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" value={form.projectId} onChange={set('projectId')} />
               </div>
-              <div className={styles.formGroup}>
-                <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Module Code</label>
-                <input className={styles.formInput} value={form.moduleCode} onChange={set('moduleCode')} />
-                {errors.moduleCode && <span className={styles.formError}>{errors.moduleCode}</span>}
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Module Code <span className="text-red-500">*</span></label>
+                <input className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" value={form.moduleCode} onChange={set('moduleCode')} />
+                {errors.moduleCode && <span className="mt-1 text-xs text-red-600">{errors.moduleCode}</span>}
               </div>
-              <div className={styles.formGroup}>
-                <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Module Name</label>
-                <input className={styles.formInput} value={form.moduleName} onChange={set('moduleName')} />
-                {errors.moduleName && <span className={styles.formError}>{errors.moduleName}</span>}
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Module Name <span className="text-red-500">*</span></label>
+                <input className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" value={form.moduleName} onChange={set('moduleName')} />
+                {errors.moduleName && <span className="mt-1 text-xs text-red-600">{errors.moduleName}</span>}
               </div>
-              <div className={styles.formGroup}>
-                <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Sub-Module Code</label>
-                <input className={styles.formInput} value={form.subModuleCode} onChange={set('subModuleCode')} />
-                {errors.subModuleCode && <span className={styles.formError}>{errors.subModuleCode}</span>}
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Sub-Module Code <span className="text-red-500">*</span></label>
+                <input className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" value={form.subModuleCode} onChange={set('subModuleCode')} />
+                {errors.subModuleCode && <span className="mt-1 text-xs text-red-600">{errors.subModuleCode}</span>}
               </div>
-              <div className={styles.formGroup}>
-                <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Sub-Module Name</label>
-                <input className={styles.formInput} value={form.subModuleName} onChange={set('subModuleName')} />
-                {errors.subModuleName && <span className={styles.formError}>{errors.subModuleName}</span>}
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Sub-Module Name <span className="text-red-500">*</span></label>
+                <input className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" value={form.subModuleName} onChange={set('subModuleName')} />
+                {errors.subModuleName && <span className="mt-1 text-xs text-red-600">{errors.subModuleName}</span>}
               </div>
-              <div className={styles.formGroup}>
-                <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Chapter Code</label>
-                <input className={styles.formInput} value={form.chapterCode} onChange={set('chapterCode')} />
-                {errors.chapterCode && <span className={styles.formError}>{errors.chapterCode}</span>}
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Chapter Code <span className="text-red-500">*</span></label>
+                <input className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" value={form.chapterCode} onChange={set('chapterCode')} />
+                {errors.chapterCode && <span className="mt-1 text-xs text-red-600">{errors.chapterCode}</span>}
               </div>
-              <div className={styles.formGroup}>
-                <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Chapter Name</label>
-                <input className={styles.formInput} value={form.chapterName} onChange={set('chapterName')} />
-                {errors.chapterName && <span className={styles.formError}>{errors.chapterName}</span>}
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Chapter Name <span className="text-red-500">*</span></label>
+                <input className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" value={form.chapterName} onChange={set('chapterName')} />
+                {errors.chapterName && <span className="mt-1 text-xs text-red-600">{errors.chapterName}</span>}
               </div>
-              <div className={styles.formGroup}>
-                <label className={styles.formLabel}>File Type</label>
-                <select className={styles.formSelect} value={form.fileType} onChange={set('fileType')}>
+              <div>
+                <label className="block text-sm font-medium text-gray-700">File Type</label>
+                <select className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" value={form.fileType} onChange={set('fileType')}>
                   <option value="md">md</option>
                   <option value="json">json</option>
                   <option value="docx">docx</option>
@@ -392,17 +383,17 @@ export default function SubmitDocumentTab({ onSubmitSuccess }: Props) {
                   <option value="txt">txt</option>
                 </select>
               </div>
-              <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Target Document Code (Relationship)</label>
-                <input className={styles.formInput} value={form.relTargetCode} onChange={set('relTargetCode')} />
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Target Document Code (Relationship)</label>
+                <input className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" value={form.relTargetCode} onChange={set('relTargetCode')} />
               </div>
-              <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Target Version</label>
-                <input className={styles.formInput} value={form.relTargetVersion} onChange={set('relTargetVersion')} />
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Target Version</label>
+                <input className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" value={form.relTargetVersion} onChange={set('relTargetVersion')} />
               </div>
-              <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Relationship Type</label>
-                <select className={styles.formSelect} value={form.relType} onChange={set('relType')}>
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Relationship Type</label>
+                <select className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" value={form.relType} onChange={set('relType')}>
                   <option value="">— none —</option>
                   <option value="references">references</option>
                   <option value="depends_on">depends_on</option>
@@ -414,58 +405,62 @@ export default function SubmitDocumentTab({ onSubmitSuccess }: Props) {
                   <option value="derives_from">derives_from</option>
                 </select>
               </div>
-              <div className={`${styles.formGroup} ${styles.formGridFull}`}>
-                <label className={styles.formLabel}>Relationship Reason</label>
-                <input className={styles.formInput} value={form.relReason} onChange={set('relReason')} />
+              <div className="sm:col-span-2">
+                <label className="block text-sm font-medium text-gray-700">Relationship Reason</label>
+                <input className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100" value={form.relReason} onChange={set('relReason')} />
               </div>
             </div>
           )}
         </div>
 
-        {/* ── Actions ── */}
-        <div className={styles.formActions} style={{ marginTop: '1.5rem' }}>
-          <button type="submit" className={`${styles.btn} ${styles.btnPrimary}`} disabled={submitting}>
+        {/* Actions */}
+        <div className="flex gap-3">
+          <button type="submit" className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed" disabled={submitting}>
             {submitting ? 'Submitting…' : 'Submit to Repository Gateway'}
           </button>
-          <button type="button" className={styles.btn} onClick={reset} disabled={submitting}>
+          <button type="button" className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-slate-50 disabled:bg-gray-100 disabled:cursor-not-allowed" onClick={reset} disabled={submitting}>
             Reset Form
           </button>
         </div>
 
-        {/* ── Result ── */}
+        {/* Result */}
         {result && (
-          <div className={`${styles.resultBox} ${
-            result.status === 'success' ? styles.resultSuccess :
-            result.status === 'conflict' ? styles.resultConflict :
-            styles.resultError
-          }`} style={{ marginTop: '1.5rem' }}>
-            <div className={styles.resultTitle}>
+          <div className={`mt-6 rounded-xl border p-4 ${
+            result.status === 'success' ? 'border-emerald-200 bg-emerald-50' :
+            result.status === 'conflict' ? 'border-amber-200 bg-amber-50' :
+            'border-red-200 bg-red-50'
+          }`}>
+            <div className={`font-semibold ${
+              result.status === 'success' ? 'text-green-900' :
+              result.status === 'conflict' ? 'text-amber-900' :
+              'text-red-900'
+            }`}>
               {result.status === 'success' ? '✓ Submission Successful' :
                result.status === 'conflict' ? '⚠ Duplicate Version Protected' :
                '✗ Submission Failed'}
             </div>
-            <div style={{ fontSize: '0.85rem', marginBottom: '0.5rem' }}>{result.message}</div>
+            <div className="mt-1 text-sm text-gray-700">{result.message}</div>
             {result.status === 'success' && (
               <>
                 {result.documentId && (
-                  <div className={styles.mono} style={{ fontSize: '0.78rem', marginBottom: '0.3rem' }}>
+                  <div className="mt-2 font-mono text-xs text-gray-600">
                     Document ID: {result.documentId}
                   </div>
                 )}
                 {result.statusDisplay && (
-                  <div style={{ fontSize: '0.82rem', marginBottom: '0.3rem' }}>
-                    Status: <span className={`${styles.badge} ${styles.badgeGreen}`}>{result.statusDisplay}</span>
+                  <div className="mt-1 text-sm text-gray-700">
+                    Status: <StatusBadge status={result.statusDisplay} />
                   </div>
                 )}
                 {result.storagePath && (
-                  <div className={styles.mono} style={{ fontSize: '0.75rem', color: '#374151', wordBreak: 'break-all', marginBottom: '0.5rem' }}>
+                  <div className="mt-1 font-mono text-xs text-gray-600 break-all">
                     Storage Path: {result.storagePath}
                   </div>
                 )}
-                <div style={{ marginTop: '0.6rem', display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
-                  {result.indexUpdated && <span className={`${styles.badge} ${styles.badgeGreen}`}>Master Index ✓</span>}
-                  {result.versionRegisterUpdated && <span className={`${styles.badge} ${styles.badgeGreen}`}>Version Register ✓</span>}
-                  {result.auditLogged && <span className={`${styles.badge} ${styles.badgeBlue}`}>Audit Log ✓</span>}
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {result.indexUpdated && <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">Master Index ✓</span>}
+                  {result.versionRegisterUpdated && <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">Version Register ✓</span>}
+                  {result.auditLogged && <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800">Audit Log ✓</span>}
                 </div>
               </>
             )}

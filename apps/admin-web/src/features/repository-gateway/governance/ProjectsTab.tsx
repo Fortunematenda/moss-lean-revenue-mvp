@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { getGovernanceProjects } from '@/lib/api';
 import type { ProjectConfig } from '../governance-types';
-import styles from './GovernanceDashboard.module.css';
 
 export default function ProjectsTab() {
   const [projects, setProjects] = useState<ProjectConfig[]>([]);
@@ -27,86 +26,107 @@ export default function ProjectsTab() {
 
   useEffect(() => { load(); }, []);
 
-  if (loading) return <div className={styles.loading}>Loading projects…</div>;
+  if (loading) return <div className="text-gray-500">Loading projects…</div>;
 
   return (
     <div>
-      {error && <div className={styles.errorBanner}>⚠ {error}</div>}
-      <div className={styles.refreshRow}>
-        <button className={styles.btn} onClick={load}>↺ Refresh</button>
+      {error && (
+        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4 text-red-800">
+          ⚠ {error}
+        </div>
+      )}
+      <div className="mb-6 flex justify-end">
+        <button
+          onClick={load}
+          className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-slate-50"
+        >
+          ↺ Refresh
+        </button>
       </div>
 
       {projects.length === 0 ? (
-        <div className={styles.emptyState}>
-          <div className={styles.emptyIcon}>🗂</div>
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-8 text-center">
+          <div className="mb-2 text-4xl">🗂</div>
           No projects found in registry.
         </div>
       ) : (
         projects.map((p) => (
-          <div key={p.projectId} className={styles.card} style={{ marginBottom: '1rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div key={p.projectId} className="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex items-center justify-between">
               <div>
-                <span style={{ fontWeight: 700, fontSize: '1rem' }}>{p.projectName}</span>
-                <span className={`${styles.badge} ${styles.badgeBlue}`} style={{ marginLeft: '0.6rem' }}>
+                <span className="text-lg font-bold text-gray-900">{p.projectName}</span>
+                <span className="ml-3 rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800">
                   {p.repositoryProvider}
                 </span>
               </div>
               <button
-                className={styles.expandBtn}
+                className="text-sm font-medium text-gray-600 hover:text-gray-900"
                 onClick={() => setExpanded(expanded === p.projectId ? null : p.projectId)}
               >
                 {expanded === p.projectId ? 'Collapse ▲' : 'Expand ▼'}
               </button>
             </div>
-            <div style={{ fontSize: '0.82rem', color: '#6b7280', marginTop: '0.25rem' }}>
-              {p.clientName} · <span className={styles.mono}>{p.projectId}</span>
+            <div className="mt-1 text-xs text-gray-600">
+              {p.clientName} · <span className="font-mono">{p.projectId}</span>
             </div>
-            <div className={styles.monoPath} style={{ marginTop: '0.15rem' }} title={p.repositoryRoot}>
+            <div className="mt-1 font-mono text-xs text-slate-500 truncate" title={p.repositoryRoot}>
               {p.repositoryRoot}
             </div>
 
             {expanded === p.projectId && (
-              <div style={{ marginTop: '1rem' }}>
-                <div className={styles.cardTitle}>Allowed Sources</div>
-                <div className={styles.tagRow} style={{ marginBottom: '0.75rem' }}>
-                  {p.allowedSources.map((s) => <span key={s} className={styles.tag}>{s}</span>)}
+              <div className="mt-4">
+                <h4 className="mb-2 text-sm font-semibold text-gray-900">Allowed Sources</h4>
+                <div className="mb-4 flex flex-wrap gap-2">
+                  {p.allowedSources.map((s) => (
+                    <span key={s} className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-800">
+                      {s}
+                    </span>
+                  ))}
                 </div>
 
-                <div className={styles.cardTitle}>Allowed File Types</div>
-                <div className={styles.tagRow} style={{ marginBottom: '0.75rem' }}>
-                  {p.allowedFileTypes.map((f) => <span key={f} className={styles.tag}>{f}</span>)}
+                <h4 className="mb-2 text-sm font-semibold text-gray-900">Allowed File Types</h4>
+                <div className="mb-4 flex flex-wrap gap-2">
+                  {p.allowedFileTypes.map((f) => (
+                    <span key={f} className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-800">
+                      {f}
+                    </span>
+                  ))}
                 </div>
 
-                <div className={styles.cardTitle}>Directory Sections ({p.sections.length})</div>
-                <div style={{ overflowX: 'auto' }}>
-                  <table className={styles.table}>
-                    <thead>
+                <h4 className="mb-2 text-sm font-semibold text-gray-900">Directory Sections ({p.sections.length})</h4>
+                <div className="overflow-x-auto rounded-lg border border-slate-200">
+                  <table className="min-w-full divide-y divide-slate-200">
+                    <thead className="bg-slate-50">
                       <tr>
-                        <th>#</th>
-                        <th>Section Key</th>
-                        <th>Display Name</th>
-                        <th>Enabled</th>
-                        <th>Accepted Document Types</th>
+                        <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">#</th>
+                        <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Section Key</th>
+                        <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Display Name</th>
+                        <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Enabled</th>
+                        <th className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Accepted Document Types</th>
                       </tr>
                     </thead>
-                    <tbody>
+                    <tbody className="divide-y divide-slate-200 bg-white">
                       {p.sections
                         .slice()
                         .sort((a, b) => a.order - b.order)
                         .map((s) => (
                           <tr key={s.sectionKey}>
-                            <td>{s.order}</td>
-                            <td><span className={styles.mono}>{s.sectionKey}</span></td>
-                            <td>{s.displayName}</td>
-                            <td>
-                              <span className={`${styles.badge} ${s.enabled ? styles.badgeGreen : styles.badgeGray}`}>
+                            <td className="px-4 py-2 text-sm text-slate-700">{s.order}</td>
+                            <td className="px-4 py-2 text-sm text-slate-700"><span className="font-mono text-xs">{s.sectionKey}</span></td>
+                            <td className="px-4 py-2 text-sm text-slate-700">{s.displayName}</td>
+                            <td className="px-4 py-2 text-sm text-slate-700">
+                              <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                                s.enabled ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'
+                              }`}>
                                 {s.enabled ? 'Yes' : 'No'}
                               </span>
                             </td>
-                            <td>
-                              <div className={styles.tagRow}>
+                            <td className="px-4 py-2 text-sm text-slate-700">
+                              <div className="flex flex-wrap gap-1">
                                 {s.acceptedDocumentTypes.map((t) => (
-                                  <span key={t} className={styles.tag}>{t}</span>
+                                  <span key={t} className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-800">
+                                    {t}
+                                  </span>
                                 ))}
                               </div>
                             </td>

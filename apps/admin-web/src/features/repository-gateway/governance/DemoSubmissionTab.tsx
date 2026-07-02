@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { createRepositoryDocument } from '@/lib/api';
 import { DEMO_PAYLOADS } from '../demo-payloads';
 import CustomDocumentForm from './CustomDocumentForm';
-import styles from './GovernanceDashboard.module.css';
+import StatusBadge from '@/components/ui/StatusBadge';
 
 interface SubmitResult {
   label: string;
@@ -76,52 +76,46 @@ export default function DemoSubmissionTab({ onSubmitSuccess }: Props) {
 
   return (
     <div>
-      <div className={styles.errorBanner} style={{ background: '#fffbeb', borderColor: '#fcd34d', color: '#854d0e', marginBottom: '1.25rem' }}>
+      <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900">
         <strong>⚠ Developer Demo — Internal Testing Only</strong>
-        <div style={{ fontSize: '0.82rem', marginTop: '0.3rem' }}>
+        <div className="mt-1 text-sm">
           This tab is for smoke testing and development use only. For production document submission,
           use the <strong>Submit Document</strong> tab instead.
         </div>
       </div>
 
-      <div className={styles.card} style={{ marginBottom: '1.25rem' }}>
-        <div className={styles.cardTitle}>How to use this tab</div>
-        <p style={{ fontSize: '0.85rem', color: '#374151', lineHeight: 1.6 }}>
+      <div className="mb-6 rounded-lg border border-gray-200 bg-white p-6">
+        <h3 className="mb-4 text-lg font-semibold text-gray-900">How to use this tab</h3>
+        <p className="text-sm text-gray-700 leading-relaxed">
           Submit demo documents to the Repository Gateway without using PowerShell. Each button submits a
-          pre-built payload to <code style={{ fontFamily: 'monospace' }}>POST /documents</code>. After submission,
+          pre-built payload to <code className="rounded bg-gray-100 px-1 py-0.5 font-mono text-xs">POST /documents</code>. After submission,
           the Master Index, Version Register, Relationships and Audit Log tabs will update automatically.
         </p>
-        <p style={{ fontSize: '0.82rem', color: '#6b7280', marginTop: '0.5rem' }}>
+        <p className="mt-2 text-xs text-gray-600">
           Tip: Submit <strong>Decision Record v1</strong> before <strong>Specification v2 with Relationship</strong>
           so the target document exists in the Master Index for relationship enrichment.
         </p>
       </div>
 
-      <div className={styles.demoGrid}>
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {DEMO_PAYLOADS.map((demo, i) => {
           const result = results[i];
           const busy = submitting[i] ?? false;
           return (
-            <div key={i} className={styles.demoCard}>
-              <div className={styles.demoCardTitle}>{demo.label}</div>
-              <div className={styles.demoCardDesc}>{demo.description}</div>
-              <div style={{ marginTop: '0.25rem' }}>
-                <span className={`${styles.badge} ${styles.badgeGray}`} style={{ fontSize: '0.72rem' }}>
+            <div key={i} className="rounded-lg border border-gray-200 bg-white p-4">
+              <div className="font-medium text-gray-900">{demo.label}</div>
+              <div className="mt-1 text-sm text-gray-600">{demo.description}</div>
+              <div className="mt-2 flex flex-wrap gap-1">
+                <span className="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-800">
                   {demo.payload.documentCode}
                 </span>
-                {' '}
-                <span className={`${styles.badge} ${styles.badgeBlue}`} style={{ fontSize: '0.72rem' }}>
+                <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800">
                   {demo.payload.version}
                 </span>
-                {' '}
-                <span className={`${styles.badge} ${demo.payload.status === 'approved' ? styles.badgeGreen : styles.badgeYellow}`}
-                  style={{ fontSize: '0.72rem' }}>
-                  {demo.payload.status}
-                </span>
+                <StatusBadge status={demo.payload.status} />
               </div>
               <button
-                className={`${styles.btn} ${styles.btnPrimary}`}
-                style={{ marginTop: '0.75rem', width: '100%' }}
+                className="mt-3 w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
                 disabled={busy}
                 onClick={() => submit(i)}
               >
@@ -129,33 +123,37 @@ export default function DemoSubmissionTab({ onSubmitSuccess }: Props) {
               </button>
 
               {result && (
-                <div className={`${styles.resultBox} ${
-                  result.status === 'success' ? styles.resultSuccess :
-                  result.status === 'conflict' ? styles.resultConflict :
-                  styles.resultError
-                }`} style={{ marginTop: '0.75rem' }}>
-                  <div className={styles.resultTitle}>
+                <div className={`mt-3 rounded-lg border p-3 ${
+                  result.status === 'success' ? 'border-green-200 bg-green-50' :
+                  result.status === 'conflict' ? 'border-amber-200 bg-amber-50' :
+                  'border-red-200 bg-red-50'
+                }`}>
+                  <div className={`font-semibold ${
+                    result.status === 'success' ? 'text-green-900' :
+                    result.status === 'conflict' ? 'text-amber-900' :
+                    'text-red-900'
+                  }`}>
                     {result.status === 'success' ? '✓ Submitted' :
                      result.status === 'conflict' ? '⚠ Duplicate Protected' :
                      '✗ Error'}
                   </div>
-                  <div style={{ fontSize: '0.78rem', marginBottom: '0.4rem' }}>{result.message}</div>
+                  <div className="mt-1 text-xs text-gray-700">{result.message}</div>
                   {result.documentId && (
-                    <div className={styles.mono} style={{ fontSize: '0.72rem', marginTop: '0.3rem' }}>
+                    <div className="mt-2 font-mono text-xs text-gray-600">
                       ID: {result.documentId}
                     </div>
                   )}
                   {result.storagePath && (
-                    <div className={styles.mono} style={{ fontSize: '0.7rem', color: '#374151', marginTop: '0.2rem', wordBreak: 'break-all' }}>
+                    <div className="mt-1 font-mono text-xs text-gray-600 break-all">
                       {result.storagePath}
                     </div>
                   )}
                   {result.status === 'success' && (
-                    <div style={{ marginTop: '0.5rem', display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>
-                      {result.indexUpdated && <span className={`${styles.badge} ${styles.badgeGreen}`} style={{ fontSize: '0.68rem' }}>Index ✓</span>}
-                      {result.versionRegisterUpdated && <span className={`${styles.badge} ${styles.badgeGreen}`} style={{ fontSize: '0.68rem' }}>Versions ✓</span>}
-                      {result.relationshipsUpdated && <span className={`${styles.badge} ${styles.badgePurple}`} style={{ fontSize: '0.68rem' }}>Relations ✓</span>}
-                      {result.auditLogged && <span className={`${styles.badge} ${styles.badgeBlue}`} style={{ fontSize: '0.68rem' }}>Audited ✓</span>}
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {result.indexUpdated && <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">Index ✓</span>}
+                      {result.versionRegisterUpdated && <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">Versions ✓</span>}
+                      {result.relationshipsUpdated && <span className="rounded-full bg-purple-100 px-2 py-0.5 text-xs font-medium text-purple-800">Relations ✓</span>}
+                      {result.auditLogged && <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-800">Audited ✓</span>}
                     </div>
                   )}
                 </div>
@@ -165,12 +163,12 @@ export default function DemoSubmissionTab({ onSubmitSuccess }: Props) {
         })}
       </div>
 
-      {/* ── Custom Document Form ── */}
-      <hr className={styles.divider} style={{ margin: '2rem 0 1.5rem' }} />
-      <div className={styles.card}>
-        <div style={{ marginBottom: '1.25rem' }}>
-          <div className={styles.sectionHeading}>Submit Custom Document</div>
-          <p className={styles.sectionSubheading}>
+      {/* Custom Document Form */}
+      <hr className="my-8 border-gray-300" />
+      <div className="rounded-lg border border-gray-200 bg-white p-6">
+        <div className="mb-5">
+          <h3 className="mb-2 text-lg font-semibold text-gray-900">Submit Custom Document</h3>
+          <p className="text-sm text-gray-600">
             Submit any document through the Repository Gateway. Fill in the fields below,
             choose a status and document type, and submit. The gateway validates, routes,
             stores (if approved), and updates all governance records automatically.
