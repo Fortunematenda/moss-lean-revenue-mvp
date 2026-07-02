@@ -2,7 +2,7 @@
 
 **Document:** rfp-001-implementation-plan.md
 **RFP Reference:** RFP-001 Multi-Project Repository Import Gateway v1.1
-**Status:** Phases 1–8 complete. Phases 9–10 planned.
+**Status:** Phases 1–9 complete. Phase 10 planned.
 
 ---
 
@@ -135,7 +135,13 @@ apps/api/src/modules/repository-gateway/
 
 ---
 
-## Phase 9 — Routing Engine Deep Integration
+## Phase 9 — Repository Governance Read APIs ✅ Complete
+
+6 governance read endpoints added to `RepositoryGatewayController`. All governance services (`ProjectRegistryService`, `MasterDocumentIndexService`, `VersionRegisterService`, `DocumentRelationshipsService`, `AuditLogService`) injected into the controller and exposed as read-only endpoints. Document Relationships supports `sourceDocumentCode`, `targetDocumentCode`, and `relationshipType` query filters. Audit Log supports `eventType`, `eventStatus`, and `documentCode` query filters. Filtering is performed in-memory after loading the file. Unknown project returns HTTP 404 with `PROJECT_NOT_FOUND` error code. No auth, no Admin UI, no database. 30 new controller tests added. Existing 412 tests unaffected.
+
+---
+
+## Phase 10 — Routing Engine Deep Integration
 
 ### Purpose
 Further deepen the routing engine with support for: which project it belongs to, which section within that project, which repository provider, and what the final storage path should be.

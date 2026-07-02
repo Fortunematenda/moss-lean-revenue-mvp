@@ -137,6 +137,41 @@ storage/repository/physical-risk/moss/master-document-index/master-document-inde
 
 ---
 
+### Governance Read APIs
+
+All governance read endpoints are under `/api/repository-gateway/governance/`. No authentication required. Backend/manual verification only.
+
+| Endpoint | Description |
+|----------|-------------|
+| `GET /governance/registry-validation` | Validate entire Project Registry configuration |
+| `GET /governance/projects` | List all projects in registry |
+| `GET /governance/projects/:projectId` | Get single project config |
+| `GET /governance/projects/:projectId/master-document-index` | Read Master Document Index for a project |
+| `GET /governance/projects/:projectId/version-register` | Read Version Register for a project |
+| `GET /governance/projects/:projectId/document-relationships` | Read Document Relationships (optional filters) |
+| `GET /governance/projects/:projectId/audit-log` | Read Audit Log (optional filters) |
+
+**Project not found response (HTTP 404):**
+```json
+{
+  "statusCode": 404,
+  "message": "Project not found: unknown-project",
+  "error": "Not Found"
+}
+```
+
+**Document Relationships — optional query parameters:**
+- `?sourceDocumentCode=MOSS-CAT-901-SPEC-001`
+- `?targetDocumentCode=MOSS-CAT-901-DEC-001`
+- `?relationshipType=references`
+
+**Audit Log — optional query parameters:**
+- `?eventType=document_stored`
+- `?eventStatus=success` (or `failed`, `skipped`)
+- `?documentCode=MOSS-CAT-901-SPEC-001`
+
+---
+
 ### Governance — Registry Validation
 
 **Endpoint:** `GET /api/repository-gateway/governance/registry-validation`

@@ -24,7 +24,7 @@
 ## Completed: Repository Gateway v2 — RFP-001 Routing-Aware Submission
 
 **Branch:** `feature/repository-gateway-v2-routing-aware-submission`
-**Tests:** 412 passing
+**Tests:** 442 passing
 **Build:** Clean
 
 ### What It Does
@@ -64,6 +64,14 @@
   - Detects: missing fields, invalid providers, empty/duplicate sections, missing system sections, duplicate sources/file types, routing rule cross-reference errors
   - `GET /api/repository-gateway/governance/registry-validation` endpoint (no auth, backend/manual only)
   - App startup not blocked; live submission pipeline unchanged
+- Governance state readable via REST API (no auth, backend/manual only):
+  - `GET /governance/projects` — list all projects
+  - `GET /governance/projects/:projectId` — get project config
+  - `GET /governance/projects/:projectId/master-document-index`
+  - `GET /governance/projects/:projectId/version-register`
+  - `GET /governance/projects/:projectId/document-relationships` (filters: sourceDocumentCode, targetDocumentCode, relationshipType)
+  - `GET /governance/projects/:projectId/audit-log` (filters: eventType, eventStatus, documentCode)
+  - Unknown project returns HTTP 404 `PROJECT_NOT_FOUND`
 - Supported relationship types: `references`, `depends_on`, `supersedes`, `related_to`, `implements`, `governs`, `supports`, `derives_from`, `records_decision_for`, `documents_change_for`
 - Admin Web UI at `http://localhost:3001` (backward compatible — no new required fields, `relationships` is optional)
 - Notion integration: **not connected** — local file storage only
@@ -81,6 +89,7 @@
 | Phase 6 | Document Relationships | ✅ Complete |
 | Phase 7 | Audit Log | ✅ Complete |
 | Phase 8 | Source, File-Type and Routing Rule Governance | ✅ Complete |
+| Phase 9 | Repository Governance Read APIs | ✅ Complete |
 
 ### How to Run
 

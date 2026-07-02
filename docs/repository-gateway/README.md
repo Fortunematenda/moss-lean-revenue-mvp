@@ -86,6 +86,12 @@ Repository Gateway v1 is designed as the foundation for:
 | Audit Log JSON + Markdown (all pipeline events) | ✅ Complete |
 | Source, File-Type and Routing Rule Governance validation | ✅ Complete |
 | `GET /governance/registry-validation` endpoint | ✅ Complete |
+| `GET /governance/projects` endpoint | ✅ Complete |
+| `GET /governance/projects/:projectId` endpoint | ✅ Complete |
+| `GET /governance/projects/:projectId/master-document-index` endpoint | ✅ Complete |
+| `GET /governance/projects/:projectId/version-register` endpoint | ✅ Complete |
+| `GET /governance/projects/:projectId/document-relationships` endpoint | ✅ Complete |
+| `GET /governance/projects/:projectId/audit-log` endpoint | ✅ Complete |
 | List stored approved documents | ✅ Complete |
 | Filter documents (10 filter fields) | ✅ Complete |
 | Retrieve document by `documentId` | ✅ Complete |

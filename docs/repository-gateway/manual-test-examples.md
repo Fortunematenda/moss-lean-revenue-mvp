@@ -115,7 +115,40 @@ curl http://localhost:3000/api/repository-gateway/governance/registry-validation
 
 ---
 
-## 4. Submit a Second Approved Version
+## 4. Read Governance State via API
+
+```bash
+# List all projects
+curl http://localhost:3000/api/repository-gateway/governance/projects
+
+# Get project by ID
+curl http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss
+
+# Master Document Index
+curl http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/master-document-index
+
+# Version Register
+curl http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/version-register
+
+# Document Relationships (all)
+curl http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/document-relationships
+
+# Document Relationships (filtered)
+curl "http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/document-relationships?sourceDocumentCode=MOSS-CAT-901-SPEC-001&relationshipType=references"
+
+# Audit Log (all)
+curl http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/audit-log
+
+# Audit Log (filtered)
+curl "http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/audit-log?eventType=document_stored&eventStatus=success"
+
+# Unknown project — returns 404
+curl http://localhost:3000/api/repository-gateway/governance/projects/unknown-project
+```
+
+---
+
+## 5. Submit a Second Approved Version
 
 ```bash
 curl -X POST http://localhost:3000/api/repository-gateway/documents \
