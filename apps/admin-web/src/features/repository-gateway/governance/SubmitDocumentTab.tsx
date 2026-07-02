@@ -101,6 +101,15 @@ function validate(f: FormValues): FormErrors {
   const err: FormErrors = {};
   if (!f.documentTitle.trim()) err.documentTitle = 'Title is required.';
   if (!f.author.trim()) err.author = 'Author is required.';
+  if (!f.moduleCode.trim()) err.moduleCode = 'Module code is required.';
+  if (!f.moduleName.trim()) err.moduleName = 'Module name is required.';
+  if (!f.subModuleCode.trim()) err.subModuleCode = 'Sub-module code is required.';
+  if (!f.subModuleName.trim()) err.subModuleName = 'Sub-module name is required.';
+  if (!f.chapterCode.trim()) err.chapterCode = 'Chapter code is required.';
+  if (!f.chapterName.trim()) err.chapterName = 'Chapter name is required.';
+  if (!f.version.trim()) err.version = 'Version is required (e.g. v1.0).';
+  if (!/^\d+\.\d+$/.test(f.version.replace('v', '')))
+    err.version = 'Version must be vMAJOR.MINOR (e.g. v1.0).';
   if (f.status === 'approved' && !f.documentContent.trim())
     err.documentContent = 'Document content is required for approved documents.';
   if (f.status === 'approved' && !f.approvedBy.trim())
@@ -247,6 +256,7 @@ export default function SubmitDocumentTab({ onSubmitSuccess }: Props) {
               <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Version</label>
               <input className={styles.formInput} value={form.version} onChange={set('version')}
                 placeholder="e.g. v1.0" />
+              {errors.version && <span className={styles.formError}>{errors.version}</span>}
             </div>
             <div className={styles.formGroup}>
               <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Status</label>
@@ -314,28 +324,34 @@ export default function SubmitDocumentTab({ onSubmitSuccess }: Props) {
                   placeholder="Auto-generated if empty" style={{ textTransform: 'uppercase' }} />
               </div>
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Module Code</label>
+                <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Module Code</label>
                 <input className={styles.formInput} value={form.moduleCode} onChange={set('moduleCode')} />
+                {errors.moduleCode && <span className={styles.formError}>{errors.moduleCode}</span>}
               </div>
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Module Name</label>
+                <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Module Name</label>
                 <input className={styles.formInput} value={form.moduleName} onChange={set('moduleName')} />
+                {errors.moduleName && <span className={styles.formError}>{errors.moduleName}</span>}
               </div>
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Sub-Module Code</label>
+                <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Sub-Module Code</label>
                 <input className={styles.formInput} value={form.subModuleCode} onChange={set('subModuleCode')} />
+                {errors.subModuleCode && <span className={styles.formError}>{errors.subModuleCode}</span>}
               </div>
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Sub-Module Name</label>
+                <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Sub-Module Name</label>
                 <input className={styles.formInput} value={form.subModuleName} onChange={set('subModuleName')} />
+                {errors.subModuleName && <span className={styles.formError}>{errors.subModuleName}</span>}
               </div>
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Chapter Code</label>
+                <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Chapter Code</label>
                 <input className={styles.formInput} value={form.chapterCode} onChange={set('chapterCode')} />
+                {errors.chapterCode && <span className={styles.formError}>{errors.chapterCode}</span>}
               </div>
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Chapter Name</label>
+                <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Chapter Name</label>
                 <input className={styles.formInput} value={form.chapterName} onChange={set('chapterName')} />
+                {errors.chapterName && <span className={styles.formError}>{errors.chapterName}</span>}
               </div>
               <div className={styles.formGroup}>
                 <label className={styles.formLabel}>File Type</label>
