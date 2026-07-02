@@ -38,7 +38,8 @@ export default function DocumentList({ refreshKey, onView }: Props) {
       const res = await listRepositoryDocuments(activeFilters);
       const list = res.data?.documents ?? [];
       const count = res.data?.total ?? list.length;
-      setDocs(list);
+      const sorted = list.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      setDocs(sorted);
       setTotal(count);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Failed to load documents');
@@ -116,6 +117,7 @@ export default function DocumentList({ refreshKey, onView }: Props) {
                 <th>Version</th>
                 <th>Status</th>
                 <th>Source</th>
+                <th>Date Added</th>
                 <th>Storage Path</th>
                 <th></th>
               </tr>
@@ -133,6 +135,7 @@ export default function DocumentList({ refreshKey, onView }: Props) {
                     </span>
                   </td>
                   <td>{doc.sourcePlatform}</td>
+                  <td>{new Date(doc.createdAt).toLocaleDateString()}</td>
                   <td><span className={styles.pathText} title={doc.storagePath}>{doc.storagePath}</span></td>
                   <td className={styles.actionCell}>
                     <button className={styles.viewBtn} onClick={() => onView(doc.documentId)}>
