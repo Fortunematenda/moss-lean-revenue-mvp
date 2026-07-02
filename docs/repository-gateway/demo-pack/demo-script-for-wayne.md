@@ -2,7 +2,7 @@
 
 **Audience:** Wayne / Physical Risk Consultancy
 **Duration:** ~20 minutes
-**Prerequisites:** API running on port 3001 (`npm run dev --workspace=apps/api`)
+**Prerequisites:** API running on port 3000 (`npm run dev --workspace=apps/api`)
 
 ---
 
@@ -20,7 +20,7 @@
 
 **Command:**
 ```
-GET http://localhost:3001/api/repository-gateway/governance/projects/physical-risk-moss
+GET http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss
 ```
 
 **What to show:**
@@ -40,7 +40,7 @@ GET http://localhost:3001/api/repository-gateway/governance/projects/physical-ri
 
 **Command:**
 ```
-GET http://localhost:3001/api/repository-gateway/governance/registry-validation
+GET http://localhost:3000/api/repository-gateway/governance/registry-validation
 ```
 
 **What to show:**
@@ -60,7 +60,7 @@ GET http://localhost:3001/api/repository-gateway/governance/registry-validation
 
 **Command:**
 ```
-POST http://localhost:3001/api/repository-gateway/documents
+POST http://localhost:3000/api/repository-gateway/documents
 ```
 
 **What to show in the response:**
@@ -108,7 +108,7 @@ storage/repository/physical-risk/moss/technical-specifications/specification/MOS
 
 **Command:**
 ```
-GET http://localhost:3001/api/repository-gateway/governance/projects/physical-risk-moss/version-register
+GET http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/version-register
 ```
 
 **What to show:**
@@ -155,12 +155,12 @@ GET http://localhost:3001/api/repository-gateway/governance/projects/physical-ri
 
 **Command:**
 ```
-GET http://localhost:3001/api/repository-gateway/governance/projects/physical-risk-moss/document-relationships
+GET http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/document-relationships
 ```
 
 **With filter:**
 ```
-GET http://localhost:3001/api/repository-gateway/governance/projects/physical-risk-moss/document-relationships?relationshipType=implements
+GET http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/document-relationships?relationshipType=implements
 ```
 
 **What to show:**
@@ -191,7 +191,7 @@ GET http://localhost:3001/api/repository-gateway/governance/projects/physical-ri
 
 **Command:**
 ```
-GET http://localhost:3001/api/repository-gateway/governance/projects/physical-risk-moss/master-document-index
+GET http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/master-document-index
 ```
 
 **What to show:**
@@ -208,12 +208,12 @@ GET http://localhost:3001/api/repository-gateway/governance/projects/physical-ri
 
 **Command:**
 ```
-GET http://localhost:3001/api/repository-gateway/governance/projects/physical-risk-moss/audit-log
+GET http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/audit-log
 ```
 
 **With filter:**
 ```
-GET http://localhost:3001/api/repository-gateway/governance/projects/physical-risk-moss/audit-log?eventType=document_stored
+GET http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/audit-log?eventType=document_stored
 ```
 
 **What to show:**

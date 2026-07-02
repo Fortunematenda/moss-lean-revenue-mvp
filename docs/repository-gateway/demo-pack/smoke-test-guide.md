@@ -1,7 +1,7 @@
 # RFP-001 Repository Gateway — Smoke Test Guide
 
 **Shell:** Windows PowerShell
-**API Base URL:** `http://localhost:3001/api/repository-gateway`
+**API Base URL:** `http://localhost:3000/api/repository-gateway`
 **Payload directory:** `docs/repository-gateway/demo-pack/sample-payloads/`
 
 ---
@@ -19,7 +19,7 @@
    ```
 3. Wait for:
    ```
-   MOSS API running on http://localhost:3001/api
+   MOSS API running on http://localhost:3000/api
    ```
 
 ---
@@ -27,7 +27,7 @@
 ## Step 1 — Health Check
 
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/health" -Method Get
+Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/health" -Method Get
 ```
 
 **Expected:**
@@ -38,7 +38,7 @@ Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/health" -Me
 ## Step 2 — Registry Validation
 
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/registry-validation" -Method Get
+Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/governance/registry-validation" -Method Get
 ```
 
 **Expected:**
@@ -51,7 +51,7 @@ Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/
 ## Step 3 — List Projects
 
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/projects" -Method Get
+Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/governance/projects" -Method Get
 ```
 
 **Expected:**
@@ -64,7 +64,7 @@ Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/
 
 ```powershell
 $payload = Get-Content "docs\repository-gateway\demo-pack\sample-payloads\approved-specification-v1.json" -Raw
-$response = Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/documents" -Method Post -Body $payload -ContentType "application/json"
+$response = Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/documents" -Method Post -Body $payload -ContentType "application/json"
 $response.data
 ```
 
@@ -83,7 +83,7 @@ $response.data
 
 ```powershell
 $payload = Get-Content "docs\repository-gateway\demo-pack\sample-payloads\approved-decision-record-v1.json" -Raw
-$response = Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/documents" -Method Post -Body $payload -ContentType "application/json"
+$response = Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/documents" -Method Post -Body $payload -ContentType "application/json"
 $response.data
 ```
 
@@ -98,7 +98,7 @@ $response.data
 
 ```powershell
 $payload = Get-Content "docs\repository-gateway\demo-pack\sample-payloads\approved-specification-with-relationship.json" -Raw
-$response = Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/documents" -Method Post -Body $payload -ContentType "application/json"
+$response = Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/documents" -Method Post -Body $payload -ContentType "application/json"
 $response.data
 ```
 
@@ -115,7 +115,7 @@ $response.data
 
 ```powershell
 $payload = Get-Content "docs\repository-gateway\demo-pack\sample-payloads\draft-document.json" -Raw
-$response = Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/documents" -Method Post -Body $payload -ContentType "application/json"
+$response = Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/documents" -Method Post -Body $payload -ContentType "application/json"
 $response.data
 ```
 
@@ -129,7 +129,7 @@ $response.data
 ## Step 8 — Read Master Document Index
 
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/projects/physical-risk-moss/master-document-index" -Method Get
+Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/master-document-index" -Method Get
 ```
 
 **Expected:**
@@ -141,7 +141,7 @@ Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/
 ## Step 9 — Read Version Register
 
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/projects/physical-risk-moss/version-register" -Method Get
+Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/version-register" -Method Get
 ```
 
 **Expected:**
@@ -154,7 +154,7 @@ Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/
 ## Step 10 — Read Document Relationships
 
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/projects/physical-risk-moss/document-relationships" -Method Get
+Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/document-relationships" -Method Get
 ```
 
 **Expected:**
@@ -168,7 +168,7 @@ Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/
 ## Step 11 — Read Document Relationships with Filter
 
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/projects/physical-risk-moss/document-relationships?relationshipType=implements" -Method Get
+Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/document-relationships?relationshipType=implements" -Method Get
 ```
 
 **Expected:**
@@ -180,7 +180,7 @@ Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/
 ## Step 12 — Read Audit Log
 
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/projects/physical-risk-moss/audit-log" -Method Get
+Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/audit-log" -Method Get
 ```
 
 **Expected:**
@@ -194,13 +194,13 @@ Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/
 
 ```powershell
 # Filter by eventType
-Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/projects/physical-risk-moss/audit-log?eventType=document_stored" -Method Get
+Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/audit-log?eventType=document_stored" -Method Get
 
 # Filter by eventStatus
-Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/projects/physical-risk-moss/audit-log?eventStatus=success" -Method Get
+Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/audit-log?eventStatus=success" -Method Get
 
 # Filter by documentCode
-Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/projects/physical-risk-moss/audit-log?documentCode=MOSS-DEMO-SPEC-001" -Method Get
+Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/audit-log?documentCode=MOSS-DEMO-SPEC-001" -Method Get
 ```
 
 **Expected:**
@@ -213,7 +213,7 @@ Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/
 
 ```powershell
 try {
-    Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/projects/unknown-project" -Method Get
+    Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/governance/projects/unknown-project" -Method Get
 } catch {
     $_.Exception.Response.StatusCode
 }

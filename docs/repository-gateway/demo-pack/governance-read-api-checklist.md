@@ -1,6 +1,6 @@
 # RFP-001 Governance Read API — Verification Checklist
 
-**Base URL:** `http://localhost:3001/api/repository-gateway`
+**Base URL:** `http://localhost:3000/api/repository-gateway`
 
 Verify each endpoint in order after running the smoke test.
 
@@ -14,7 +14,7 @@ Verify each endpoint in order after running the smoke test.
 
 **PowerShell:**
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/registry-validation" -Method Get
+Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/governance/registry-validation" -Method Get
 ```
 
 **What to check:**
@@ -34,7 +34,7 @@ Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/
 
 **PowerShell:**
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/projects" -Method Get
+Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/governance/projects" -Method Get
 ```
 
 **What to check:**
@@ -54,7 +54,7 @@ Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/
 
 **PowerShell:**
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/projects/physical-risk-moss" -Method Get
+Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss" -Method Get
 ```
 
 **What to check:**
@@ -67,7 +67,7 @@ Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/
 **Unknown project returns 404:**
 ```powershell
 try {
-    Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/projects/bad-project-id" -Method Get
+    Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/governance/projects/bad-project-id" -Method Get
 } catch {
     $_.Exception.Response.StatusCode  # Should be 404
 }
@@ -85,7 +85,7 @@ try {
 
 **PowerShell:**
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/projects/physical-risk-moss/master-document-index" -Method Get
+Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/master-document-index" -Method Get
 ```
 
 **What to check:**
@@ -108,7 +108,7 @@ Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/
 
 **PowerShell:**
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/projects/physical-risk-moss/version-register" -Method Get
+Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/version-register" -Method Get
 ```
 
 **What to check:**
@@ -132,7 +132,7 @@ Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/
 
 **PowerShell:**
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/projects/physical-risk-moss/document-relationships" -Method Get
+Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/document-relationships" -Method Get
 ```
 
 **What to check:**
@@ -145,7 +145,7 @@ Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/
 
 **Filter by relationshipType:**
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/projects/physical-risk-moss/document-relationships?relationshipType=implements" -Method Get
+Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/document-relationships?relationshipType=implements" -Method Get
 ```
 
 - [ ] Filtered response returns only `implements` relationships
@@ -161,7 +161,7 @@ Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/
 
 **PowerShell:**
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/projects/physical-risk-moss/audit-log" -Method Get
+Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/audit-log" -Method Get
 ```
 
 **What to check:**
@@ -177,7 +177,7 @@ Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/
 
 **Filter by eventType:**
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/projects/physical-risk-moss/audit-log?eventType=document_stored" -Method Get
+Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/audit-log?eventType=document_stored" -Method Get
 ```
 
 - [ ] Returns only `document_stored` events
@@ -185,7 +185,7 @@ Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/
 
 **Filter by documentCode:**
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:3001/api/repository-gateway/governance/projects/physical-risk-moss/audit-log?documentCode=MOSS-DEMO-SPEC-001" -Method Get
+Invoke-RestMethod -Uri "http://localhost:3000/api/repository-gateway/governance/projects/physical-risk-moss/audit-log?documentCode=MOSS-DEMO-SPEC-001" -Method Get
 ```
 
 - [ ] Returns only events for `MOSS-DEMO-SPEC-001`
