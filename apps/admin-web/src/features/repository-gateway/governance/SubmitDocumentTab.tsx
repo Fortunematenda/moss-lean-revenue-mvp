@@ -100,6 +100,7 @@ interface Props {
 function validate(f: FormValues): FormErrors {
   const err: FormErrors = {};
   if (!f.documentTitle.trim()) err.documentTitle = 'Title is required.';
+  if (!f.documentCode.trim()) err.documentCode = 'Document code is required.';
   if (!f.author.trim()) err.author = 'Author is required.';
   if (!f.moduleCode.trim()) err.moduleCode = 'Module code is required.';
   if (!f.moduleName.trim()) err.moduleName = 'Module name is required.';
@@ -152,7 +153,7 @@ export default function SubmitDocumentTab({ onSubmitSuccess }: Props) {
     const payload = {
       projectId: form.projectId,
       documentTitle: form.documentTitle.trim(),
-      documentCode: form.documentCode.trim().toUpperCase() || `${form.moduleCode}-${form.subModuleCode}-${form.chapterCode.toUpperCase()}`,
+      documentCode: form.documentCode.trim().toUpperCase(),
       projectName: form.projectName,
       clientName: 'Physical Risk Consultancy',
       moduleCode: form.moduleCode,
@@ -319,9 +320,10 @@ export default function SubmitDocumentTab({ onSubmitSuccess }: Props) {
                 <input className={styles.formInput} value={form.projectId} onChange={set('projectId')} />
               </div>
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Document Code</label>
+                <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Document Code</label>
                 <input className={styles.formInput} value={form.documentCode} onChange={set('documentCode')}
-                  placeholder="Auto-generated if empty" style={{ textTransform: 'uppercase' }} />
+                  placeholder="e.g. MOSS-METH-001" style={{ textTransform: 'uppercase' }} />
+                {errors.documentCode && <span className={styles.formError}>{errors.documentCode}</span>}
               </div>
               <div className={styles.formGroup}>
                 <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Module Code</label>
