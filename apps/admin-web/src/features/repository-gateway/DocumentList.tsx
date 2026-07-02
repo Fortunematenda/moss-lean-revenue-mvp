@@ -123,8 +123,8 @@ export default function DocumentList({ refreshKey, onView }: Props) {
               </tr>
             </thead>
             <tbody>
-              {docs.map((doc) => (
-                <tr key={doc.documentId}>
+              {docs.map((doc, index) => (
+                <tr key={`${doc.documentId}-${doc.createdAt}-${index}`}>
                   <td title={doc.documentId}><span className={styles.idCode}>{doc.documentId}</span></td>
                   <td title={doc.documentTitle}>{doc.documentTitle}</td>
                   <td title={doc.documentCode}>{doc.documentCode}</td>
