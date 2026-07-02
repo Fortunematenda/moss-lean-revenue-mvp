@@ -1,0 +1,360 @@
+# Repository Gateway v1 — API Usage
+
+## Base URL
+
+```
+http://localhost:3000/api
+```
+
+---
+
+## Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/health` | Root API health check |
+| `GET` | `/repository-gateway/health` | Repository Gateway module health check |
+| `POST` | `/repository-gateway/documents` | Submit a document (approved or draft) |
+| `GET` | `/repository-gateway/documents` | List all stored approved documents |
+| `GET` | `/repository-gateway/documents/:id` | Retrieve a document by `documentId` |
+| `GET` | `/repository-gateway/documents/:id?includeContent=true` | Retrieve a document with its markdown content |
+
+---
+
+## Document ID Format
+
+Every approved document is assigned a stable `documentId` at write time:
+
+```
+[documentCode]__[version]
+```
+
+**Example:**
+```
+MOSS-CAT-901-SPEC-001__v1.0
+```
+
+The `documentId` is included in:
+- The `POST /documents` response
+- Every `metadata.json` file on disk
+- The URL parameter for `GET /documents/:id`
+
+---
+
+## POST /repository-gateway/documents
+
+### Approved Document Payload
+
+```json
+{
+  "documentTitle": "Revenue Generation MVP Specification",
+  "documentCode": "MOSS-CAT-901-SPEC-001",
+  "projectName": "MOSS Lean Revenue MVP",
+  "clientName": "MOSS Internal",
+  "moduleCode": "MOSS-CAT",
+  "moduleName": "MOSS Categorisation Module",
+  "subModuleCode": "901",
+  "subModuleName": "Revenue Generation",
+  "chapterCode": "revenue-generation-mvp",
+  "chapterName": "Revenue Generation MVP",
+  "documentType": "specification",
+  "version": "v1.0",
+  "status": "approved",
+  "sourcePlatform": "chatgpt",
+  "createdBy": "John Smith",
+  "approvedBy": "Jane Doe",
+  "dateCreated": "2026-07-02",
+  "dateApproved": "2026-07-02",
+  "tags": ["revenue", "specification", "mvp"],
+  "summary": "Defines the MVP scope for the Revenue Generation sub-module.",
+  "documentContent": "## Introduction\n\nThis document defines the MVP scope for the Revenue Generation sub-module of the MOSS Categorisation Module.\n\n## Scope\n\nThe MVP covers the following:\n- Revenue stream identification\n- Initial categorisation logic\n- API contract for revenue data ingestion"
+}
+```
+
+**Expected response (HTTP 201):**
+
+```json
+{
+  "success": true,
+  "message": "Document approved and written to local repository at: storage/repository/physical-risk/moss/modules/MOSS-CAT/901/revenue-generation-mvp/specification/v1.0/",
+  "data": {
+    "message": "Document approved and written to local repository at: ...",
+    "document": {
+      "documentId": "MOSS-CAT-901-SPEC-001__v1.0",
+      "documentTitle": "Revenue Generation MVP Specification",
+      "status": "approved",
+      "storagePath": "storage/repository/physical-risk/moss/modules/MOSS-CAT/901/revenue-generation-mvp/specification/v1.0/",
+      "createdAt": "2026-07-02T..."
+    },
+    "storedFiles": {
+      "documentPath": "storage/repository/.../v1.0/document.md",
+      "metadataPath": "storage/repository/.../v1.0/metadata.json"
+    }
+  },
+  "timestamp": "2026-07-02T..."
+}
+```
+
+---
+
+### Draft Document Payload
+
+Draft documents are validated and accepted by the API but are **not written to the official repository folder**. No files are created on disk.
+
+```json
+{
+  "documentTitle": "Revenue Generation MVP — Draft Notes",
+  "documentCode": "MOSS-CAT-901-SPEC-001",
+  "projectName": "MOSS Lean Revenue MVP",
+  "clientName": "MOSS Internal",
+  "moduleCode": "MOSS-CAT",
+  "moduleName": "MOSS Categorisation Module",
+  "subModuleCode": "901",
+  "subModuleName": "Revenue Generation",
+  "chapterCode": "revenue-generation-mvp",
+  "chapterName": "Revenue Generation MVP",
+  "documentType": "specification",
+  "version": "v0.1",
+  "status": "draft",
+  "sourcePlatform": "manual",
+  "createdBy": "John Smith",
+  "dateCreated": "2026-07-02",
+  "tags": ["draft", "revenue"],
+  "summary": "Initial draft notes for revenue generation scope."
+}
+```
+
+> **Note:** `approvedBy`, `dateApproved`, and `documentContent` are not required for drafts.
+> Draft version must start with `v0.x`. Using `v1.0+` on a draft returns HTTP 400.
+
+**Expected response (HTTP 201):**
+
+```json
+{
+  "success": true,
+  "data": {
+    "message": "Document submitted with status \"draft\" — document remains outside the official repository until approved.",
+    "document": {
+      "id": "draft-placeholder",
+      "status": "draft",
+      "storagePath": null
+    }
+  }
+}
+```
+
+---
+
+## GET /repository-gateway/documents
+
+Lists all stored approved documents by scanning `metadata.json` files in the repository storage root.
+
+**No filters:**
+```
+GET http://localhost:3000/api/repository-gateway/documents
+```
+
+**Filter by `documentCode` (exact):**
+```
+GET http://localhost:3000/api/repository-gateway/documents?documentCode=MOSS-CAT-901-SPEC-001
+```
+
+**Filter by `moduleCode` (exact):**
+```
+GET http://localhost:3000/api/repository-gateway/documents?moduleCode=MOSS-CAT
+```
+
+**Filter by `documentType` (exact):**
+```
+GET http://localhost:3000/api/repository-gateway/documents?documentType=specification
+```
+
+**Filter by `sourcePlatform` (exact):**
+```
+GET http://localhost:3000/api/repository-gateway/documents?sourcePlatform=chatgpt
+```
+
+**Filter by `version` (exact):**
+```
+GET http://localhost:3000/api/repository-gateway/documents?version=v1.0
+```
+
+**Filter by `tag` (exact, single tag):**
+```
+GET http://localhost:3000/api/repository-gateway/documents?tag=revenue
+```
+
+**Filter by `documentTitle` (case-insensitive partial match):**
+```
+GET http://localhost:3000/api/repository-gateway/documents?documentTitle=revenue
+```
+
+**Multiple filters combined:**
+```
+GET http://localhost:3000/api/repository-gateway/documents?moduleCode=MOSS-CAT&documentType=specification&version=v1.0
+```
+
+**Expected response:**
+```json
+{
+  "success": true,
+  "data": {
+    "message": "Found 1 document(s) in the repository",
+    "total": 1,
+    "documents": [
+      {
+        "documentId": "MOSS-CAT-901-SPEC-001__v1.0",
+        "documentTitle": "Revenue Generation MVP Specification",
+        "documentCode": "MOSS-CAT-901-SPEC-001",
+        "version": "v1.0",
+        "status": "approved",
+        "storagePath": "storage/repository/.../v1.0/",
+        "createdAt": "2026-07-02T..."
+      }
+    ]
+  }
+}
+```
+
+---
+
+## GET /repository-gateway/documents/:id
+
+Retrieve a single document by its `documentId`. Returns metadata only by default.
+
+```
+GET http://localhost:3000/api/repository-gateway/documents/MOSS-CAT-901-SPEC-001__v1.0
+```
+
+**With document content:**
+```
+GET http://localhost:3000/api/repository-gateway/documents/MOSS-CAT-901-SPEC-001__v1.0?includeContent=true
+```
+
+When `includeContent=true`, the `documentContent` field is populated with the raw markdown from `document.md`.
+
+---
+
+## Storage Output
+
+For every approved document, two files are written:
+
+```
+storage/repository/physical-risk/moss/modules/
+  [moduleCode]/
+    [subModuleCode]/
+      [chapterCode]/
+        [documentType]/
+          [version]/
+            document.md
+            metadata.json
+```
+
+**Example:**
+```
+storage/repository/physical-risk/moss/modules/MOSS-CAT/901/revenue-generation-mvp/specification/v1.0/document.md
+storage/repository/physical-risk/moss/modules/MOSS-CAT/901/revenue-generation-mvp/specification/v1.0/metadata.json
+```
+
+`metadata.json` contains all document fields including `documentId`, `storagePath`, and `createdAt`.
+
+`document.md` contains a formatted markdown document with all metadata headers and the full `documentContent`.
+
+---
+
+## Error Reference
+
+### HTTP 400 — Validation Failed
+
+**Missing required field:**
+```json
+{
+  "message": "Validation failed — document not created",
+  "errors": ["documentTitle is required"]
+}
+```
+
+**Invalid `status`:**
+```json
+{
+  "errors": ["status must be one of: draft, review, approved, archived"]
+}
+```
+
+**Invalid `sourcePlatform`:**
+```json
+{
+  "errors": ["sourcePlatform must be one of: chatgpt, claude, gemini, manual, other"]
+}
+```
+
+**Invalid `version` format:**
+```json
+{
+  "errors": ["version format is invalid: \"1.0\". Must match vMAJOR.MINOR (e.g. v0.1, v1.0, v2.0)"]
+}
+```
+
+**Approved document missing `documentContent`:**
+```json
+{
+  "errors": ["documentContent is required when status is approved"]
+}
+```
+
+**Approved document using `v0.x` version:**
+```json
+{
+  "errors": ["approved documents must use v1.0 or higher — v0.x versions are for drafts only"]
+}
+```
+
+**Draft/review document using `v1.x+` version:**
+```json
+{
+  "errors": ["draft/review documents must use v0.x version — v1.0+ is reserved for approved documents"]
+}
+```
+
+---
+
+### HTTP 409 — Version Conflict
+
+Returned when an approved document with the same `documentCode` and `version` already exists on disk.
+
+```json
+{
+  "message": "Version conflict — folder already exists for this approved version",
+  "storagePath": "storage/repository/.../v1.0/",
+  "hint": "Increment the version (e.g. v1.1) to create a new approved entry"
+}
+```
+
+---
+
+### HTTP 404 — Document Not Found
+
+Returned when `GET /documents/:id` is called with an unknown `documentId`.
+
+```json
+{
+  "message": "Document not found: MOSS-CAT-901-SPEC-001__v2.0"
+}
+```
+
+---
+
+## Current Exclusions (v1)
+
+The following are intentionally not implemented in v1:
+
+| Feature | Status |
+|---------|--------|
+| PostgreSQL / database persistence | Deferred |
+| Authentication / authorisation | Deferred |
+| Frontend UI (Admin Web) | Deferred |
+| WordPress integration | Deferred |
+| Zoho CRM integration | Deferred |
+| Direct AI platform extraction (ChatGPT, Claude, Gemini) | Deferred |
+| Audit event persistence | Deferred |
+| Document update / versioning via PUT | Placeholder only |

@@ -57,8 +57,37 @@ Repository Gateway v1 is designed as the foundation for:
 - **Zoho CRM** — document access events may be linked to opportunity records
 - **Future full MOSS platform** — Repository Gateway becomes the core knowledge layer
 
+## Implementation Status (v1)
+
+| Feature | Status |
+|---------|--------|
+| Validation rules (all 20 metadata fields) | ✅ Complete |
+| Allowed status values (draft, review, approved, archived) | ✅ Complete |
+| Allowed sourcePlatform values | ✅ Complete |
+| Version format enforcement (`vMAJOR.MINOR`) | ✅ Complete |
+| Approved-only official storage | ✅ Complete |
+| `document.md` creation on approval | ✅ Complete |
+| `metadata.json` creation on approval | ✅ Complete |
+| `documentId` generation (`documentCode__version`) | ✅ Complete |
+| Duplicate version conflict (HTTP 409) | ✅ Complete |
+| `documentContent` required for approved documents | ✅ Complete |
+| List stored approved documents | ✅ Complete |
+| Filter documents (10 filter fields) | ✅ Complete |
+| Retrieve document by `documentId` | ✅ Complete |
+| Retrieve document with `includeContent=true` | ✅ Complete |
+| Storage root via `REPOSITORY_STORAGE_ROOT` env | ✅ Complete |
+| PostgreSQL persistence | ⏳ Deferred |
+| Authentication / authorisation | ⏳ Deferred |
+| Frontend UI (Admin Web) | ⏳ Deferred |
+| WordPress integration | ⏳ Deferred |
+| Zoho CRM integration | ⏳ Deferred |
+| Direct AI platform extraction | ⏳ Deferred |
+| Audit event persistence | ⏳ Deferred |
+
 ## Documentation Index
 
+- [api-usage.md](./api-usage.md) — endpoint reference, payloads, error codes, storage output
+- [manual-test-examples.md](./manual-test-examples.md) — curl and Postman test examples
 - [folder-structure-rules.md](./folder-structure-rules.md) — repository folder path conventions
 - [metadata-rules.md](./metadata-rules.md) — required metadata fields and definitions
 - [versioning-rules.md](./versioning-rules.md) — version numbering and immutability rules
