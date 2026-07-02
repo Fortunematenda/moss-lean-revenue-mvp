@@ -17,25 +17,25 @@ type TabId =
   | 'overview'
   | 'projects'
   | 'submit-document'
-  | 'demo-submission'
   | 'documents'
   | 'master-index'
   | 'version-register'
   | 'relationships'
   | 'audit-log'
-  | 'validation';
+  | 'validation'
+  | 'developer-demo';
 
 const TABS: { id: TabId; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'projects', label: 'Projects' },
   { id: 'submit-document', label: 'Submit Document' },
-  { id: 'demo-submission', label: '🚀 Demo Submission' },
   { id: 'documents', label: 'Documents' },
   { id: 'master-index', label: 'Master Document Index' },
   { id: 'version-register', label: 'Version Register' },
   { id: 'relationships', label: 'Document Relationships' },
   { id: 'audit-log', label: 'Audit Log' },
   { id: 'validation', label: 'Governance Validation' },
+  { id: 'developer-demo', label: 'Developer Demo' },
 ];
 
 export default function GovernanceDashboard() {
@@ -84,13 +84,13 @@ export default function GovernanceDashboard() {
         {activeTab === 'overview' && <OverviewTab />}
         {activeTab === 'projects' && <ProjectsTab />}
         {activeTab === 'submit-document' && <SubmitDocumentTab onSubmitSuccess={handleSubmitSuccess} />}
-        {activeTab === 'demo-submission' && <DemoSubmissionTab onSubmitSuccess={handleSubmitSuccess} />}
         {activeTab === 'documents' && <DocumentsTab refreshSignal={refreshSignal} />}
         {activeTab === 'master-index' && <MasterIndexTab refreshSignal={refreshSignal} />}
         {activeTab === 'version-register' && <VersionRegisterTab refreshSignal={refreshSignal} />}
         {activeTab === 'relationships' && <RelationshipsTab refreshSignal={refreshSignal} />}
         {activeTab === 'audit-log' && <AuditLogTab refreshSignal={refreshSignal} />}
         {activeTab === 'validation' && <ValidationTab />}
+        {activeTab === 'developer-demo' && <DemoSubmissionTab onSubmitSuccess={handleSubmitSuccess} />}
       </div>
     </div>
   );

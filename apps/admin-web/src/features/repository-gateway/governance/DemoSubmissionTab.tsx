@@ -76,6 +76,14 @@ export default function DemoSubmissionTab({ onSubmitSuccess }: Props) {
 
   return (
     <div>
+      <div className={styles.errorBanner} style={{ background: '#fffbeb', borderColor: '#fcd34d', color: '#854d0e', marginBottom: '1.25rem' }}>
+        <strong>⚠ Developer Demo — Internal Testing Only</strong>
+        <div style={{ fontSize: '0.82rem', marginTop: '0.3rem' }}>
+          This tab is for smoke testing and development use only. For production document submission,
+          use the <strong>Submit Document</strong> tab instead.
+        </div>
+      </div>
+
       <div className={styles.card} style={{ marginBottom: '1.25rem' }}>
         <div className={styles.cardTitle}>How to use this tab</div>
         <p style={{ fontSize: '0.85rem', color: '#374151', lineHeight: 1.6 }}>
