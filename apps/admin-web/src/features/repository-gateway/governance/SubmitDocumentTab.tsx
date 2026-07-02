@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { createRepositoryDocument } from '@/lib/api';
 import type { CreateDocumentResponse } from '../types';
 import type { ApiResponse } from '../types';
@@ -17,6 +17,22 @@ const DOCUMENT_TYPES = [
   'methodology', 'report', 'policy', 'framework', 'guide', 'template',
   'training-material', 'reference', 'checklist', 'other',
 ];
+
+const DOCUMENT_TYPE_PREFIXES: Record<string, string> = {
+  'specification': 'SPEC',
+  'decision-record': 'ADR',
+  'standard-operating-procedure': 'SOP',
+  'methodology': 'METH',
+  'report': 'RPT',
+  'policy': 'POL',
+  'framework': 'FWK',
+  'guide': 'GUID',
+  'template': 'TPL',
+  'training-material': 'TRN',
+  'reference': 'REF',
+  'checklist': 'CHK',
+  'other': 'DOC',
+};
 
 const SOURCES = [
   'chatgpt', 'claude', 'gemini', 'manual', 'other',
@@ -97,10 +113,14 @@ interface Props {
   onSubmitSuccess: () => void;
 }
 
+function generateDocumentCode(documentType: string, sequence: number = 1): string {
+  const prefix = DOCUMENT_TYPE_PREFIXES[documentType] || 'DOC';
+  return `MOSS-${prefix}-${String(sequence).padStart(3, '0')}`;
+}
+
 function validate(f: FormValues): FormErrors {
   const err: FormErrors = {};
   if (!f.documentTitle.trim()) err.documentTitle = 'Title is required.';
-  if (!f.documentCode.trim()) err.documentCode = 'Document code is required.';
   if (!f.author.trim()) err.author = 'Author is required.';
   if (!f.moduleCode.trim()) err.moduleCode = 'Module code is required.';
   if (!f.moduleName.trim()) err.moduleName = 'Module name is required.';
@@ -124,6 +144,12 @@ export default function SubmitDocumentTab({ onSubmitSuccess }: Props) {
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(true);
+
+  useEffect(() => {
+    if (!form.documentCode.trim()) {
+      setForm((f) => ({ ...f, documentCode: generateDocumentCode(f.documentType) }));
+    }
+  }, [form.documentType]);
 
   const set = (field: keyof FormValues) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -320,10 +346,9 @@ export default function SubmitDocumentTab({ onSubmitSuccess }: Props) {
                 <input className={styles.formInput} value={form.projectId} onChange={set('projectId')} />
               </div>
               <div className={styles.formGroup}>
-                <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Document Code</label>
+                <label className={styles.formLabel}>Document Code</label>
                 <input className={styles.formInput} value={form.documentCode} onChange={set('documentCode')}
-                  placeholder="e.g. MOSS-METH-001" style={{ textTransform: 'uppercase' }} />
-                {errors.documentCode && <span className={styles.formError}>{errors.documentCode}</span>}
+                  placeholder="Auto-generated from document type" style={{ textTransform: 'uppercase' }} />
               </div>
               <div className={styles.formGroup}>
                 <label className={`${styles.formLabel} ${styles.formLabelRequired}`}>Module Code</label>
