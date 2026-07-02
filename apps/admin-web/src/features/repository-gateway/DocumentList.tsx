@@ -135,7 +135,7 @@ export default function DocumentList({ refreshKey, onView }: Props) {
                     </span>
                   </td>
                   <td>{doc.sourcePlatform}</td>
-                  <td>{new Date(doc.createdAt).toLocaleDateString()}</td>
+                  <td>{new Date(doc.createdAt).toLocaleString()}</td>
                   <td><span className={styles.pathText} title={doc.storagePath}>{doc.storagePath}</span></td>
                   <td className={styles.actionCell}>
                     <button className={styles.viewBtn} onClick={() => onView(doc.documentId)}>
