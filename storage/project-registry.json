@@ -143,19 +143,110 @@
         }
       ],
       "routingRules": [
-        { "documentType": "specification", "targetSection": "technical-specifications" },
-        { "documentType": "decision-record", "targetSection": "decisions" },
-        { "documentType": "standard-operating-procedure", "targetSection": "operating-procedures" },
-        { "documentType": "methodology", "targetSection": "governance-standards" },
-        { "documentType": "report", "targetSection": "research-library" },
-        { "documentType": "policy", "targetSection": "governance-standards" },
-        { "documentType": "framework", "targetSection": "governance-standards" },
-        { "documentType": "guide", "targetSection": "developer-packs" },
-        { "documentType": "template", "targetSection": "templates" },
-        { "documentType": "training-material", "targetSection": "developer-packs" },
-        { "documentType": "reference", "targetSection": "research-library" },
-        { "documentType": "checklist", "targetSection": "operating-procedures" },
-        { "documentType": "other", "targetSection": "research-library" }
+        {
+          "ruleId": "rule-spec-001",
+          "ruleName": "Specification to Technical Specifications",
+          "enabled": true,
+          "priority": 10,
+          "match": { "documentType": "specification" },
+          "destinationSectionKey": "technical-specifications"
+        },
+        {
+          "ruleId": "rule-adr-001",
+          "ruleName": "Decision Record to Decisions",
+          "enabled": true,
+          "priority": 10,
+          "match": { "documentType": "decision-record" },
+          "destinationSectionKey": "decisions"
+        },
+        {
+          "ruleId": "rule-sop-001",
+          "ruleName": "SOP to Operating Procedures",
+          "enabled": true,
+          "priority": 10,
+          "match": { "documentType": "standard-operating-procedure" },
+          "destinationSectionKey": "operating-procedures"
+        },
+        {
+          "ruleId": "rule-meth-001",
+          "ruleName": "Methodology to Governance Standards",
+          "enabled": true,
+          "priority": 10,
+          "match": { "documentType": "methodology" },
+          "destinationSectionKey": "governance-standards"
+        },
+        {
+          "ruleId": "rule-rpt-001",
+          "ruleName": "Report to Research Library",
+          "enabled": true,
+          "priority": 10,
+          "match": { "documentType": "report" },
+          "destinationSectionKey": "research-library"
+        },
+        {
+          "ruleId": "rule-pol-001",
+          "ruleName": "Policy to Governance Standards",
+          "enabled": true,
+          "priority": 10,
+          "match": { "documentType": "policy" },
+          "destinationSectionKey": "governance-standards"
+        },
+        {
+          "ruleId": "rule-fwk-001",
+          "ruleName": "Framework to Governance Standards",
+          "enabled": true,
+          "priority": 10,
+          "match": { "documentType": "framework" },
+          "destinationSectionKey": "governance-standards"
+        },
+        {
+          "ruleId": "rule-guid-001",
+          "ruleName": "Guide to Developer Packs",
+          "enabled": true,
+          "priority": 10,
+          "match": { "documentType": "guide" },
+          "destinationSectionKey": "developer-packs"
+        },
+        {
+          "ruleId": "rule-tpl-001",
+          "ruleName": "Template to Templates",
+          "enabled": true,
+          "priority": 10,
+          "match": { "documentType": "template" },
+          "destinationSectionKey": "templates"
+        },
+        {
+          "ruleId": "rule-trn-001",
+          "ruleName": "Training Material to Developer Packs",
+          "enabled": true,
+          "priority": 10,
+          "match": { "documentType": "training-material" },
+          "destinationSectionKey": "developer-packs"
+        },
+        {
+          "ruleId": "rule-ref-001",
+          "ruleName": "Reference to Research Library",
+          "enabled": true,
+          "priority": 10,
+          "match": { "documentType": "reference" },
+          "destinationSectionKey": "research-library"
+        },
+        {
+          "ruleId": "rule-chk-001",
+          "ruleName": "Checklist to Operating Procedures",
+          "enabled": true,
+          "priority": 10,
+          "match": { "documentType": "checklist" },
+          "destinationSectionKey": "operating-procedures"
+        },
+        {
+          "ruleId": "rule-oth-001",
+          "ruleName": "Other to Research Library",
+          "enabled": true,
+          "priority": 10,
+          "match": { "documentType": "other" },
+          "destinationSectionKey": "research-library"
+        }
       ],
       "allowedSources": [
         "chatgpt",
