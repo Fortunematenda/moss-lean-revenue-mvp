@@ -142,7 +142,21 @@
           "acceptedDocumentTypes": ["index", "catalogue", "manifest"]
         }
       ],
-      "routingRules": [],
+      "routingRules": [
+        { "documentType": "specification", "targetSection": "technical-specifications" },
+        { "documentType": "decision-record", "targetSection": "decisions" },
+        { "documentType": "standard-operating-procedure", "targetSection": "operating-procedures" },
+        { "documentType": "methodology", "targetSection": "governance-standards" },
+        { "documentType": "report", "targetSection": "research-library" },
+        { "documentType": "policy", "targetSection": "governance-standards" },
+        { "documentType": "framework", "targetSection": "governance-standards" },
+        { "documentType": "guide", "targetSection": "developer-packs" },
+        { "documentType": "template", "targetSection": "templates" },
+        { "documentType": "training-material", "targetSection": "developer-packs" },
+        { "documentType": "reference", "targetSection": "research-library" },
+        { "documentType": "checklist", "targetSection": "operating-procedures" },
+        { "documentType": "other", "targetSection": "research-library" }
+      ],
       "allowedSources": [
         "chatgpt",
         "claude",
