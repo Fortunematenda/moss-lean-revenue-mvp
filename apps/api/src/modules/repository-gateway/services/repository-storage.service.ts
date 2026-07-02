@@ -12,6 +12,18 @@ export interface StorageWriteResult {
   metadataPath: string;
 }
 
+export interface RoutingMetadata {
+  projectId: string;
+  fileType: string;
+  repositoryProvider: string;
+  repositoryRoot: string;
+  sectionKey: string;
+  sectionDisplayName: string;
+  routingReason: string;
+  matchedRuleId: string | null;
+  matchedRuleName: string | null;
+}
+
 function resolveRepositoryRoot(): string {
   if (process.env.REPOSITORY_STORAGE_ROOT) {
     const root = process.env.REPOSITORY_STORAGE_ROOT;
@@ -33,6 +45,7 @@ export class RepositoryStorageService {
   writeApprovedDocument(
     dto: CreateRepositoryDocumentDto,
     storagePath: string,
+    routing?: RoutingMetadata,
   ): StorageWriteResult {
     // storagePath is the logical path: storage/repository/physical-risk/...
     // Strip the leading "storage/repository/" to get the sub-path under the repo root
@@ -61,7 +74,7 @@ export class RepositoryStorageService {
     const metadataPath = path.join(absoluteFolderPath, 'metadata.json');
 
     const markdownContent = this.buildMarkdown(dto, storagePath);
-    const metadataContent = this.buildMetadata(dto, storagePath, documentId);
+    const metadataContent = this.buildMetadata(dto, storagePath, documentId, routing);
 
     fs.writeFileSync(documentPath, markdownContent, 'utf-8');
     fs.writeFileSync(metadataPath, JSON.stringify(metadataContent, null, 2), 'utf-8');
@@ -190,6 +203,7 @@ export class RepositoryStorageService {
     dto: CreateRepositoryDocumentDto,
     storagePath: string,
     documentId: string,
+    routing?: RoutingMetadata,
   ): Record<string, unknown> {
     return {
       documentId,
@@ -214,6 +228,15 @@ export class RepositoryStorageService {
       tags: dto.tags,
       summary: dto.summary,
       storagePath,
+      projectId: routing?.projectId ?? null,
+      fileType: routing?.fileType ?? null,
+      repositoryProvider: routing?.repositoryProvider ?? null,
+      repositoryRoot: routing?.repositoryRoot ?? null,
+      sectionKey: routing?.sectionKey ?? null,
+      sectionDisplayName: routing?.sectionDisplayName ?? null,
+      routingReason: routing?.routingReason ?? null,
+      matchedRuleId: routing?.matchedRuleId ?? null,
+      matchedRuleName: routing?.matchedRuleName ?? null,
       createdAt: new Date().toISOString(),
     };
   }

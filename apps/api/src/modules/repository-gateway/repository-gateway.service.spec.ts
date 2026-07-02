@@ -1,15 +1,38 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { RepositoryGatewayService } from './repository-gateway.service';
 import { RepositoryStorageService } from './services/repository-storage.service';
+import { RepositoryRoutingService } from './services/repository-routing.service';
 import { CreateRepositoryDocumentDto } from './dto/create-repository-document.dto';
 import { DocumentMetadata } from './models/repository-document.model';
 
 jest.mock('./services/repository-storage.service');
+jest.mock('./services/repository-routing.service');
+
+const RFP_STORAGE_PATH =
+  'storage/repository/physical-risk/moss/technical-specifications/specification/MOSS-CAT-901-SPEC-001/v1.0/';
+
+const mockRoutingResult = {
+  projectId: 'physical-risk-moss',
+  projectName: 'MOSS Lean Revenue MVP',
+  repositoryProvider: 'local' as const,
+  repositoryRoot: 'storage/repository/physical-risk/moss',
+  sectionKey: 'technical-specifications',
+  sectionDisplayName: 'Technical Specifications',
+  destinationPath: RFP_STORAGE_PATH,
+  logicalPath: `local://${RFP_STORAGE_PATH}`,
+  matchedRuleId: null,
+  matchedRuleName: null,
+  routingReason: "Resolved via documentType fallback map: 'specification' → 'technical-specifications'",
+};
 
 const mockStorageService = {
   writeApprovedDocument: jest.fn(),
   listDocuments: jest.fn(),
   findDocumentById: jest.fn(),
+};
+
+const mockRoutingService = {
+  resolveRoute: jest.fn(),
 };
 
 const baseApprovedDto: CreateRepositoryDocumentDto = {
@@ -50,8 +73,10 @@ describe('RepositoryGatewayService', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    mockRoutingService.resolveRoute.mockReturnValue(mockRoutingResult);
     service = new RepositoryGatewayService(
       mockStorageService as unknown as RepositoryStorageService,
+      mockRoutingService as unknown as RepositoryRoutingService,
     );
   });
 
@@ -87,15 +112,15 @@ describe('RepositoryGatewayService', () => {
     it('returns a storagePath on the document', () => {
       mockStorageService.writeApprovedDocument.mockReturnValue({
         documentId: 'MOSS-CAT-901-SPEC-001__v1.0',
-        storagePath: 'storage/repository/.../v1.0/',
-        documentPath: 'storage/repository/.../v1.0/document.md',
-        metadataPath: 'storage/repository/.../v1.0/metadata.json',
+        storagePath: RFP_STORAGE_PATH,
+        documentPath: RFP_STORAGE_PATH + 'document.md',
+        metadataPath: RFP_STORAGE_PATH + 'metadata.json',
       });
 
       const result = service.create(baseApprovedDto);
 
       expect(result.document.storagePath).not.toBeNull();
-      expect(result.document.storagePath).toContain('MOSS-CAT');
+      expect(result.document.storagePath).toContain('technical-specifications');
     });
 
     it('message confirms document was written to local repository', () => {
@@ -136,6 +161,156 @@ describe('RepositoryGatewayService', () => {
       });
 
       expect(() => service.create(baseApprovedDto)).toThrow(ConflictException);
+    });
+  });
+
+  describe('create — routing-aware submission', () => {
+    it('calls routingService.resolveRoute for approved documents', () => {
+      mockStorageService.writeApprovedDocument.mockReturnValue({
+        documentId: 'MOSS-CAT-901-SPEC-001__v1.0',
+        storagePath: RFP_STORAGE_PATH,
+        documentPath: RFP_STORAGE_PATH + 'document.md',
+        metadataPath: RFP_STORAGE_PATH + 'metadata.json',
+      });
+
+      service.create(baseApprovedDto);
+
+      expect(mockRoutingService.resolveRoute).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not call routingService for draft documents', () => {
+      service.create(baseDraftDto);
+      expect(mockRoutingService.resolveRoute).not.toHaveBeenCalled();
+    });
+
+    it('does not call routingService for review documents', () => {
+      service.create({ ...baseDraftDto, status: 'review' as const });
+      expect(mockRoutingService.resolveRoute).not.toHaveBeenCalled();
+    });
+
+    it('defaults projectId to physical-risk-moss when not provided', () => {
+      mockStorageService.writeApprovedDocument.mockReturnValue({
+        documentId: 'MOSS-CAT-901-SPEC-001__v1.0',
+        storagePath: RFP_STORAGE_PATH,
+        documentPath: RFP_STORAGE_PATH + 'document.md',
+        metadataPath: RFP_STORAGE_PATH + 'metadata.json',
+      });
+      const dto = { ...baseApprovedDto };
+      delete (dto as Partial<typeof dto>).projectId;
+
+      service.create(dto);
+
+      expect(mockRoutingService.resolveRoute).toHaveBeenCalledWith(
+        expect.objectContaining({ projectId: 'physical-risk-moss' }),
+      );
+    });
+
+    it('defaults fileType to md when not provided', () => {
+      mockStorageService.writeApprovedDocument.mockReturnValue({
+        documentId: 'MOSS-CAT-901-SPEC-001__v1.0',
+        storagePath: RFP_STORAGE_PATH,
+        documentPath: RFP_STORAGE_PATH + 'document.md',
+        metadataPath: RFP_STORAGE_PATH + 'metadata.json',
+      });
+      const dto = { ...baseApprovedDto };
+      delete (dto as Partial<typeof dto>).fileType;
+
+      service.create(dto);
+
+      expect(mockRoutingService.resolveRoute).toHaveBeenCalledWith(
+        expect.objectContaining({ fileType: 'md' }),
+      );
+    });
+
+    it('uses RFP-001 routing destination path as storagePath', () => {
+      mockStorageService.writeApprovedDocument.mockReturnValue({
+        documentId: 'MOSS-CAT-901-SPEC-001__v1.0',
+        storagePath: RFP_STORAGE_PATH,
+        documentPath: RFP_STORAGE_PATH + 'document.md',
+        metadataPath: RFP_STORAGE_PATH + 'metadata.json',
+      });
+
+      const result = service.create(baseApprovedDto);
+
+      expect(result.document.storagePath).toBe(RFP_STORAGE_PATH);
+    });
+
+    it('specification routes to technical-specifications section', () => {
+      mockStorageService.writeApprovedDocument.mockReturnValue({
+        documentId: 'MOSS-CAT-901-SPEC-001__v1.0',
+        storagePath: RFP_STORAGE_PATH,
+        documentPath: RFP_STORAGE_PATH + 'document.md',
+        metadataPath: RFP_STORAGE_PATH + 'metadata.json',
+      });
+
+      const result = service.create(baseApprovedDto);
+
+      expect((result.document as Record<string, unknown>).sectionKey).toBe('technical-specifications');
+      expect((result.document as Record<string, unknown>).sectionDisplayName).toBe('Technical Specifications');
+    });
+
+    it('passes routing metadata to storageService.writeApprovedDocument', () => {
+      mockStorageService.writeApprovedDocument.mockReturnValue({
+        documentId: 'MOSS-CAT-901-SPEC-001__v1.0',
+        storagePath: RFP_STORAGE_PATH,
+        documentPath: RFP_STORAGE_PATH + 'document.md',
+        metadataPath: RFP_STORAGE_PATH + 'metadata.json',
+      });
+
+      service.create(baseApprovedDto);
+
+      expect(mockStorageService.writeApprovedDocument).toHaveBeenCalledWith(
+        expect.anything(),
+        RFP_STORAGE_PATH,
+        expect.objectContaining({
+          projectId: 'physical-risk-moss',
+          sectionKey: 'technical-specifications',
+          routingReason: expect.stringContaining('fallback'),
+        }),
+      );
+    });
+
+    it('returns projectId in document response', () => {
+      mockStorageService.writeApprovedDocument.mockReturnValue({
+        documentId: 'MOSS-CAT-901-SPEC-001__v1.0',
+        storagePath: RFP_STORAGE_PATH,
+        documentPath: RFP_STORAGE_PATH + 'document.md',
+        metadataPath: RFP_STORAGE_PATH + 'metadata.json',
+      });
+
+      const result = service.create(baseApprovedDto);
+
+      expect((result.document as Record<string, unknown>).projectId).toBe('physical-risk-moss');
+    });
+
+    it('returns repositoryProvider in document response', () => {
+      mockStorageService.writeApprovedDocument.mockReturnValue({
+        documentId: 'MOSS-CAT-901-SPEC-001__v1.0',
+        storagePath: RFP_STORAGE_PATH,
+        documentPath: RFP_STORAGE_PATH + 'document.md',
+        metadataPath: RFP_STORAGE_PATH + 'metadata.json',
+      });
+
+      const result = service.create(baseApprovedDto);
+
+      expect((result.document as Record<string, unknown>).repositoryProvider).toBe('local');
+    });
+
+    it('propagates BadRequestException from routingService (disallowed source)', () => {
+      mockRoutingService.resolveRoute.mockImplementation(() => {
+        throw new BadRequestException('Source platform "unknown" is not allowed');
+      });
+
+      expect(() => service.create(baseApprovedDto)).toThrow(BadRequestException);
+    });
+
+    it('propagates BadRequestException from routingService (disallowed fileType)', () => {
+      mockRoutingService.resolveRoute.mockImplementation(() => {
+        throw new BadRequestException('File type "exe" is not allowed');
+      });
+
+      const dto = { ...baseApprovedDto, fileType: 'exe' };
+      expect(() => service.create(dto)).toThrow(BadRequestException);
     });
   });
 

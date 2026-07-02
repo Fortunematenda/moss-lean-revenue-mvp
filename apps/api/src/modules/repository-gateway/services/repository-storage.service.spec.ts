@@ -200,6 +200,72 @@ describe('RepositoryStorageService', () => {
     });
   });
 
+  describe('writeApprovedDocument — routing metadata in metadata.json', () => {
+    const mockRouting = {
+      projectId: 'physical-risk-moss',
+      fileType: 'md',
+      repositoryProvider: 'local',
+      repositoryRoot: 'storage/repository/physical-risk/moss',
+      sectionKey: 'technical-specifications',
+      sectionDisplayName: 'Technical Specifications',
+      routingReason: "Resolved via documentType fallback map: 'specification' → 'technical-specifications'",
+      matchedRuleId: null,
+      matchedRuleName: null,
+    };
+
+    const setup = () => {
+      mockFs.existsSync.mockReturnValue(false);
+      mockFs.mkdirSync.mockReturnValue(undefined);
+      mockFs.writeFileSync.mockReturnValue(undefined);
+    };
+
+    const getWrittenMetadata = () => {
+      const jsonCall = mockFs.writeFileSync.mock.calls.find((c) =>
+        String(c[0]).endsWith('metadata.json'),
+      );
+      return JSON.parse(String(jsonCall![1]));
+    };
+
+    it('metadata.json includes projectId from routing', () => {
+      setup();
+      service.writeApprovedDocument(approvedDto, LOGICAL_STORAGE_PATH, mockRouting);
+      expect(getWrittenMetadata().projectId).toBe('physical-risk-moss');
+    });
+
+    it('metadata.json includes fileType from routing', () => {
+      setup();
+      service.writeApprovedDocument(approvedDto, LOGICAL_STORAGE_PATH, mockRouting);
+      expect(getWrittenMetadata().fileType).toBe('md');
+    });
+
+    it('metadata.json includes sectionKey from routing', () => {
+      setup();
+      service.writeApprovedDocument(approvedDto, LOGICAL_STORAGE_PATH, mockRouting);
+      expect(getWrittenMetadata().sectionKey).toBe('technical-specifications');
+    });
+
+    it('metadata.json includes sectionDisplayName from routing', () => {
+      setup();
+      service.writeApprovedDocument(approvedDto, LOGICAL_STORAGE_PATH, mockRouting);
+      expect(getWrittenMetadata().sectionDisplayName).toBe('Technical Specifications');
+    });
+
+    it('metadata.json includes routingReason from routing', () => {
+      setup();
+      service.writeApprovedDocument(approvedDto, LOGICAL_STORAGE_PATH, mockRouting);
+      expect(getWrittenMetadata().routingReason).toContain('fallback');
+    });
+
+    it('metadata.json routing fields are null when no routing arg supplied', () => {
+      setup();
+      service.writeApprovedDocument(approvedDto, LOGICAL_STORAGE_PATH);
+      const meta = getWrittenMetadata();
+      expect(meta.projectId).toBeNull();
+      expect(meta.sectionKey).toBeNull();
+      expect(meta.routingReason).toBeNull();
+    });
+  });
+
   describe('writeApprovedDocument — conflict handling', () => {
     it('throws ConflictException when version folder already exists', () => {
       mockFs.existsSync.mockReturnValue(true);

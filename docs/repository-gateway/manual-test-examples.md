@@ -1,4 +1,4 @@
-# Repository Gateway v1 — Manual Test Examples
+# Repository Gateway v2 — Manual Test Examples (RFP-001 Routing-Aware)
 
 ## Prerequisites
 
@@ -35,7 +35,11 @@ curl http://localhost:3000/api/repository-gateway/health
 
 ---
 
-## 2. Submit an Approved Document
+## 2. Submit an Approved Document (RFP-001 Routing-Aware)
+
+> `projectId` and `fileType` are optional. If omitted, they default to `physical-risk-moss` and `md` respectively.
+> The document will be routed to the correct RFP-001 section based on `documentType`.
+> Example: `documentType: specification` routes to `technical-specifications`.
 
 ```bash
 curl -X POST http://localhost:3000/api/repository-gateway/documents \

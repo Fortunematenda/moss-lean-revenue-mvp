@@ -2,16 +2,19 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateRepositoryDocumentDto } from './dto/create-repository-document.dto';
 import { UpdateRepositoryDocumentDto } from './dto/update-repository-document.dto';
 import { DocumentMetadata, RepositoryDocument } from './models/repository-document.model';
-import {
-  validateCreateDocument,
-  generateStoragePath,
-} from './validators/repository-document.validator';
+import { validateCreateDocument } from './validators/repository-document.validator';
 import { RepositoryStorageService } from './services/repository-storage.service';
 import { DocumentFilterDto } from './dto/document-filter.dto';
+import { RepositoryRoutingService } from './services/repository-routing.service';
+import { RepositoryRouteResult } from './models/repository-routing.model';
+import { DEFAULT_PROJECT_ID } from './services/project-registry.service';
 
 @Injectable()
 export class RepositoryGatewayService {
-  constructor(private readonly storageService: RepositoryStorageService) {}
+  constructor(
+    private readonly storageService: RepositoryStorageService,
+    private readonly routingService: RepositoryRoutingService,
+  ) {}
 
   create(dto: CreateRepositoryDocumentDto): {
     message: string;
@@ -28,17 +31,49 @@ export class RepositoryGatewayService {
     }
 
     const isApproved = dto.status === 'approved';
-    const storagePath = isApproved ? generateStoragePath(dto) : null;
 
     let storedFiles: { documentPath: string; metadataPath: string } | undefined;
     let documentId: string | undefined;
+    let resolvedStoragePath: string | null = null;
+    let routingResult: RepositoryRouteResult | null = null;
 
     if (isApproved) {
-      const result = this.storageService.writeApprovedDocument(dto, storagePath!);
-      documentId = result.documentId;
+      const projectId = dto.projectId ?? DEFAULT_PROJECT_ID;
+      const fileType = dto.fileType ?? 'md';
+
+      routingResult = this.routingService.resolveRoute({
+        projectId,
+        sourcePlatform: dto.sourcePlatform,
+        fileType,
+        documentType: dto.documentType,
+        documentCode: dto.documentCode,
+        version: dto.version,
+        title: dto.documentTitle,
+      });
+
+      resolvedStoragePath = routingResult.destinationPath;
+
+      const routingMetadata = {
+        projectId: routingResult.projectId,
+        fileType,
+        repositoryProvider: routingResult.repositoryProvider,
+        repositoryRoot: routingResult.repositoryRoot,
+        sectionKey: routingResult.sectionKey,
+        sectionDisplayName: routingResult.sectionDisplayName,
+        routingReason: routingResult.routingReason,
+        matchedRuleId: routingResult.matchedRuleId,
+        matchedRuleName: routingResult.matchedRuleName,
+      };
+
+      const writeResult = this.storageService.writeApprovedDocument(
+        dto,
+        resolvedStoragePath,
+        routingMetadata,
+      );
+      documentId = writeResult.documentId;
       storedFiles = {
-        documentPath: result.documentPath,
-        metadataPath: result.metadataPath,
+        documentPath: writeResult.documentPath,
+        metadataPath: writeResult.metadataPath,
       };
     }
 
@@ -46,7 +81,13 @@ export class RepositoryGatewayService {
       id: documentId ?? 'draft-placeholder',
       documentId,
       ...dto,
-      storagePath,
+      projectId: routingResult?.projectId ?? dto.projectId ?? DEFAULT_PROJECT_ID,
+      fileType: routingResult ? (dto.fileType ?? 'md') : (dto.fileType ?? null),
+      sectionKey: routingResult?.sectionKey ?? null,
+      sectionDisplayName: routingResult?.sectionDisplayName ?? null,
+      repositoryProvider: routingResult?.repositoryProvider ?? null,
+      routingReason: routingResult?.routingReason ?? null,
+      storagePath: resolvedStoragePath,
       content: dto.documentContent ?? dto.content ?? null,
       approvedBy: dto.approvedBy ?? null,
       dateApproved: dto.dateApproved ?? null,
@@ -55,7 +96,7 @@ export class RepositoryGatewayService {
     };
 
     const message = isApproved
-      ? `Document approved and written to local repository at: ${storagePath}`
+      ? `Document approved and written to local repository at: ${resolvedStoragePath}`
       : `Document submitted with status "${dto.status}" — document remains outside the official repository until approved.`;
 
     return { message, document, storedFiles };

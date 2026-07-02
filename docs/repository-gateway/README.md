@@ -1,24 +1,26 @@
-# MOSS Repository Gateway v1
+# MOSS Repository Gateway v2 — RFP-001 Routing-Aware
 
-The first custom module of the MOSS Lean Revenue MVP. Planned build start: Phase 1.
+The first custom module of the MOSS Lean Revenue MVP. Now upgraded to RFP-001 routing-aware submission.
 
 ## Purpose
 
-The Repository Gateway allows approved-only project documents to be captured, classified, versioned, and stored into a predefined repository folder structure. It acts as the controlled entry point for all MOSS knowledge assets.
+The Repository Gateway allows approved-only project documents to be captured, classified, versioned, and routed to the correct section of the correct project repository. It acts as the controlled entry point for all MOSS knowledge assets.
 
-Users create or receive document content from external sources (ChatGPT, Claude, Gemini, or manual drafting), review and approve the content outside the system, then submit the approved document through the Repository Gateway where it is classified, versioned, and stored in the correct folder path.
+Users create or receive document content from external sources (ChatGPT, Claude, Gemini, or manual drafting), review and approve the content outside the system, then submit the approved document through the Repository Gateway where it is validated, routed via the Project Registry and Routing Engine, and stored in the RFP-001 standard path.
 
-## Core Workflow (v1)
+## Core Workflow (v2 — RFP-001 Routing-Aware)
 
 1. User creates or receives document content from ChatGPT, Claude, Gemini, or manual drafting
 2. User reviews the content outside the system
 3. User pastes or uploads the approved document into Repository Gateway
-4. User completes all required metadata fields
+4. User completes all required metadata fields (`projectId` and `fileType` are optional — default to `physical-risk-moss` and `md`)
 5. User marks the document as **approved**
-6. System generates the correct repository folder path based on metadata
-7. System stores the approved document in the correct repository folder
-8. System preserves version history — no existing approved version is ever overwritten
-9. System records an audit event
+6. System resolves project from Project Registry
+7. System validates `sourcePlatform` and `fileType` against project's allowed lists
+8. System resolves the destination section via routing rules or documentType fallback map
+9. System builds RFP-001 storage path: `[repositoryRoot]/[sectionKey]/[documentType]/[documentCode]/[version]/`
+10. System stores the approved document and writes routing metadata into `metadata.json`
+11. System preserves version history — no existing approved version is ever overwritten
 
 ## Approved-Only Rule
 

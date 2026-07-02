@@ -1,4 +1,4 @@
-# Repository Gateway v1 — API Usage
+# Repository Gateway v2 — API Usage (RFP-001 Routing-Aware)
 
 ## Base URL
 
@@ -67,23 +67,33 @@ The `documentId` is included in:
   "dateApproved": "2026-07-02",
   "tags": ["revenue", "specification", "mvp"],
   "summary": "Defines the MVP scope for the Revenue Generation sub-module.",
-  "documentContent": "## Introduction\n\nThis document defines the MVP scope for the Revenue Generation sub-module of the MOSS Categorisation Module.\n\n## Scope\n\nThe MVP covers the following:\n- Revenue stream identification\n- Initial categorisation logic\n- API contract for revenue data ingestion"
+  "documentContent": "## Introduction\n\nThis document defines the MVP scope.",
+  "projectId": "physical-risk-moss",
+  "fileType": "md"
 }
 ```
+
+> **Note:** `projectId` defaults to `physical-risk-moss` if omitted. `fileType` defaults to `md` if omitted. Existing Admin Web UI submissions without these fields continue to work.
 
 **Expected response (HTTP 201):**
 
 ```json
 {
   "success": true,
-  "message": "Document approved and written to local repository at: storage/repository/physical-risk/moss/modules/MOSS-CAT/901/revenue-generation-mvp/specification/v1.0/",
+  "message": "Document approved and written to local repository at: storage/repository/physical-risk/moss/technical-specifications/specification/MOSS-CAT-901-SPEC-001/v1.0/",
   "data": {
     "message": "Document approved and written to local repository at: ...",
     "document": {
       "documentId": "MOSS-CAT-901-SPEC-001__v1.0",
       "documentTitle": "Revenue Generation MVP Specification",
       "status": "approved",
-      "storagePath": "storage/repository/physical-risk/moss/modules/MOSS-CAT/901/revenue-generation-mvp/specification/v1.0/",
+      "projectId": "physical-risk-moss",
+      "fileType": "md",
+      "sectionKey": "technical-specifications",
+      "sectionDisplayName": "Technical Specifications",
+      "repositoryProvider": "local",
+      "routingReason": "Resolved via documentType fallback map: 'specification' → 'technical-specifications'",
+      "storagePath": "storage/repository/physical-risk/moss/technical-specifications/specification/MOSS-CAT-901-SPEC-001/v1.0/",
       "createdAt": "2026-07-02T..."
     },
     "storedFiles": {
@@ -94,6 +104,21 @@ The `documentId` is included in:
   "timestamp": "2026-07-02T..."
 }
 ```
+
+### RFP-001 Storage Path Format
+
+New approved documents are stored using the RFP-001 routing-aware path:
+
+```
+[repositoryRoot]/[sectionKey]/[documentType]/[documentCode]/[version]/
+```
+
+**Example:**
+```
+storage/repository/physical-risk/moss/technical-specifications/specification/MOSS-CAT-901-SPEC-001/v1.0/
+```
+
+Legacy documents stored under the old `modules/[moduleCode]/[subModuleCode]/...` path remain readable — listing and retrieval scan all `metadata.json` files recursively regardless of path shape.
 
 ---
 

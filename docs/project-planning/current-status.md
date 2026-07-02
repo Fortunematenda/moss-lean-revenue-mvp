@@ -1,7 +1,7 @@
 # MOSS Lean Revenue MVP — Current Status
 
 **Last Updated:** 2026-07-02
-**Branch:** `feature/repository-gateway-v1`
+**Branch:** `feature/repository-gateway-v2-routing-aware-submission`
 
 ---
 
@@ -21,22 +21,36 @@
 
 ---
 
-## Completed: Repository Gateway v1
+## Completed: Repository Gateway v2 — RFP-001 Routing-Aware Submission
 
-**Branch:** `feature/repository-gateway-v1`
-**Tests:** 78 passing
+**Branch:** `feature/repository-gateway-v2-routing-aware-submission`
+**Tests:** 184 passing
 **Build:** Clean
 
 ### What It Does
 
 - Accepts document submissions via REST API
-- Validates all 20 required metadata fields
-- Stores approved documents in a structured local file repository
+- Validates all required metadata fields
+- Resolves project from Project Registry (`projectId` optional, defaults to `physical-risk-moss`)
+- Validates `sourcePlatform` and `fileType` against project's allowed lists (`fileType` optional, defaults to `md`)
+- Routes approved documents to the correct RFP-001 directory section via routing rules or documentType fallback map
+- Stores approved documents at: `[repositoryRoot]/[sectionKey]/[documentType]/[documentCode]/[version]/`
+- Writes routing metadata (`projectId`, `fileType`, `sectionKey`, `sectionDisplayName`, `routingReason`) into `metadata.json`
 - Generates stable `documentId` (`documentCode__version`)
 - Writes `document.md` and `metadata.json` per approved version
-- Rejects duplicate approved versions (HTTP 409)
-- Provides list, search, filter and retrieve endpoints
-- Admin Web UI at `http://localhost:3001`
+- Rejects duplicate approved versions at same routed path (HTTP 409)
+- Provides list, search, filter and retrieve endpoints (recursive scan — works with both old and new paths)
+- Admin Web UI at `http://localhost:3001` (backward compatible — no new required fields)
+- Notion integration: **not connected** — local file storage only
+- Database/auth/WordPress/Zoho: **not added**
+
+### RFP-001 Phases Completed
+
+| Phase | Description | Status |
+|-------|-------------|--------|
+| Phase 1 | Project Registry Models + `ProjectRegistryService` | ✅ Complete |
+| Phase 2 | Routing Engine + `RepositoryRoutingService` | ✅ Complete |
+| Phase 3 | Routing-Aware Document Submission | ✅ Complete |
 
 ### How to Run
 

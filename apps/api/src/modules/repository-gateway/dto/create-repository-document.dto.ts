@@ -24,4 +24,6 @@ export class CreateRepositoryDocumentDto {
   storagePath?: string;
   content?: string;
   documentContent?: string;
+  projectId?: string;
+  fileType?: string;
 }

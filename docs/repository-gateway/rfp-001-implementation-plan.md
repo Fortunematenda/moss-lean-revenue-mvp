@@ -2,7 +2,7 @@
 
 **Document:** rfp-001-implementation-plan.md
 **RFP Reference:** RFP-001 Multi-Project Repository Import Gateway v1.1
-**Status:** Planning only — no code changes
+**Status:** Phases 1–3 complete. Phases 4–10 planned.
 
 ---
 
@@ -16,7 +16,7 @@
 
 ---
 
-## Phase 1 — Project Registry Models and Configuration
+## Phase 1 — Project Registry Models and Configuration ✅ Complete
 
 ### Purpose
 Define the `ProjectRegistry` as a TypeScript model and local JSON storage. This is the master configuration that all subsequent routing logic reads from.
@@ -93,10 +93,22 @@ apps/api/src/modules/repository-gateway/
 
 ---
 
-## Phase 3 — Routing Engine
+## Phase 2 — Default Directory Template and Routing Engine ✅ Complete
+
+`RepositoryRoutingService` implemented. 19-section `DEFAULT_DIRECTORY_SECTIONS` created. Routing rules and documentType fallback map in place.
+
+---
+
+## Phase 3 — Routing-Aware Document Submission ✅ Complete
+
+`RepositoryGatewayService.create()` now calls `RepositoryRoutingService.resolveRoute()` for approved documents. `projectId` and `fileType` are optional DTO fields (default to `physical-risk-moss` and `md`). Routing metadata written into `metadata.json`. Admin Web UI remains backward compatible.
+
+---
+
+## Phase 4 (formerly Phase 3) — Routing Engine Deep Integration
 
 ### Purpose
-Introduce a `RoutingEngine` that, given an incoming document submission, determines: which project it belongs to, which section within that project, which repository provider, and what the final storage path should be.
+Further deepen the routing engine with support for: which project it belongs to, which section within that project, which repository provider, and what the final storage path should be.
 
 ### Files Likely Affected
 
