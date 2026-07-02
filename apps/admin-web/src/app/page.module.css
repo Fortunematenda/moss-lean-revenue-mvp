@@ -1,0 +1,77 @@
+.pageWrap {
+  min-height: 100vh;
+  background: #f4f5f7;
+}
+
+.topBar {
+  background: #1e3a5f;
+  color: #fff;
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+}
+
+.brand {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff;
+}
+
+.brandAccent { color: #60a5fa; }
+
+.topBarRight {
+  font-size: 0.8rem;
+  color: #93c5fd;
+}
+
+.pageHeader {
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 1.5rem 2rem;
+}
+
+.pageTitle {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #111827;
+}
+
+.pageSubtitle {
+  margin-top: 0.3rem;
+  font-size: 0.9rem;
+  color: #6b7280;
+  max-width: 640px;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.75rem 2rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 400px 1fr;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .columns { grid-template-columns: 1fr; }
+  .main { padding: 1.25rem 1rem 2rem; }
+  .topBar, .pageHeader { padding-left: 1rem; padding-right: 1rem; }
+}

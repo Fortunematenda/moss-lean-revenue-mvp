@@ -1,0 +1,151 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { listRepositoryDocuments } from '@/lib/api';
+import type { DocumentFilterParams, RepositoryDocumentMetadata } from './types';
+import styles from './DocumentList.module.css';
+
+interface Props {
+  refreshKey: number;
+  onView: (documentId: string) => void;
+}
+
+const EMPTY_FILTERS: DocumentFilterParams = {
+  documentCode: '',
+  documentTitle: '',
+  moduleCode: '',
+  documentType: '',
+  version: '',
+  sourcePlatform: '',
+  tag: '',
+};
+
+export default function DocumentList({ refreshKey, onView }: Props) {
+  const [filters, setFilters] = useState<DocumentFilterParams>(EMPTY_FILTERS);
+  const [docs, setDocs] = useState<RepositoryDocumentMetadata[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const setFilter = (key: keyof DocumentFilterParams) =>
+    (e: React.ChangeEvent<HTMLInputElement>) =>
+      setFilters((prev) => ({ ...prev, [key]: e.target.value }));
+
+  const doSearch = useCallback(async (activeFilters: DocumentFilterParams) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await listRepositoryDocuments(activeFilters);
+      const data = res.data ?? (res as unknown as typeof res.data);
+      const list = (data as { documents?: RepositoryDocumentMetadata[] })?.documents ?? [];
+      const count = (data as { total?: number })?.total ?? list.length;
+      setDocs(list);
+      setTotal(count);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Failed to load documents');
+      setDocs([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    doSearch(EMPTY_FILTERS);
+  }, [refreshKey, doSearch]);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    doSearch(filters);
+  };
+
+  const handleClear = () => {
+    setFilters(EMPTY_FILTERS);
+    doSearch(EMPTY_FILTERS);
+  };
+
+  const statusClass = (s: string) => {
+    if (s === 'approved') return styles.approved;
+    if (s === 'draft') return styles.draft;
+    if (s === 'review') return styles.review;
+    return styles.archived;
+  };
+
+  return (
+    <div className={styles.card}>
+      <h2 className={styles.cardTitle}>Documents</h2>
+
+      <form onSubmit={handleSearch}>
+        <div className={styles.filterGrid}>
+          <input className={styles.filterInput} placeholder="Document Code" value={filters.documentCode ?? ''} onChange={setFilter('documentCode')} />
+          <input className={styles.filterInput} placeholder="Title (partial)" value={filters.documentTitle ?? ''} onChange={setFilter('documentTitle')} />
+          <input className={styles.filterInput} placeholder="Module Code" value={filters.moduleCode ?? ''} onChange={setFilter('moduleCode')} />
+          <input className={styles.filterInput} placeholder="Document Type" value={filters.documentType ?? ''} onChange={setFilter('documentType')} />
+          <input className={styles.filterInput} placeholder="Version" value={filters.version ?? ''} onChange={setFilter('version')} />
+          <input className={styles.filterInput} placeholder="Source Platform" value={filters.sourcePlatform ?? ''} onChange={setFilter('sourcePlatform')} />
+          <input className={styles.filterInput} placeholder="Tag" value={filters.tag ?? ''} onChange={setFilter('tag')} />
+        </div>
+        <div className={styles.filterActions}>
+          <button type="submit" className={styles.searchBtn} disabled={loading}>
+            {loading ? 'Searching…' : 'Search'}
+          </button>
+          <button type="button" className={styles.clearBtn} onClick={handleClear}>
+            Clear
+          </button>
+        </div>
+      </form>
+
+      {error && <div className={styles.errorBox}>{error}</div>}
+
+      {!error && (
+        <div className={styles.statusBar}>
+          {loading ? 'Loading…' : `${total} document${total !== 1 ? 's' : ''} found`}
+        </div>
+      )}
+
+      {!loading && !error && docs.length === 0 && (
+        <div className={styles.empty}>No documents found. Submit an approved document to get started.</div>
+      )}
+
+      {docs.length > 0 && (
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>Document ID</th>
+                <th>Title</th>
+                <th>Code</th>
+                <th>Version</th>
+                <th>Status</th>
+                <th>Source</th>
+                <th>Storage Path</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {docs.map((doc) => (
+                <tr key={doc.documentId}>
+                  <td><span className={styles.idCode}>{doc.documentId}</span></td>
+                  <td>{doc.documentTitle}</td>
+                  <td>{doc.documentCode}</td>
+                  <td>{doc.version}</td>
+                  <td>
+                    <span className={`${styles.badge} ${statusClass(doc.status)}`}>
+                      {doc.status}
+                    </span>
+                  </td>
+                  <td>{doc.sourcePlatform}</td>
+                  <td><span className={styles.pathText} title={doc.storagePath}>{doc.storagePath}</span></td>
+                  <td>
+                    <button className={styles.viewBtn} onClick={() => onView(doc.documentId)}>
+                      View
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
