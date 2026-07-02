@@ -24,7 +24,7 @@
 ## Completed: Repository Gateway v2 — RFP-001 Routing-Aware Submission
 
 **Branch:** `feature/repository-gateway-v2-routing-aware-submission`
-**Tests:** 312 passing
+**Tests:** 365 passing
 **Build:** Clean
 
 ### What It Does
@@ -52,10 +52,16 @@
   - `[repositoryRoot]/document-relationships/document-relationships.json` (machine-readable, enriched from Master Document Index)
   - `[repositoryRoot]/document-relationships/document-relationships.md` (human-readable)
 - API response includes `relationshipsUpdated`, `documentRelationshipsPath`, `relationshipCount`
+- Records audit events for every pipeline step:
+  - `[repositoryRoot]/audit-log/audit-log.json` (machine-readable, all events appended, sorted by timestamp)
+  - `[repositoryRoot]/audit-log/audit-log.md` (human-readable)
+  - Approved pipeline: `document_received` → `metadata_validated` → `route_resolved` → `document_stored` → `master_index_updated` → `version_register_updated` → `relationships_updated` → `submission_completed`
+  - Draft/review: `document_received` → `metadata_validated` → `draft_or_review_skipped_storage` → `submission_completed`
+  - Failures audited and original errors rethrown
+- API response includes `auditLogged: true` and `auditLogPath`
 - Supported relationship types: `references`, `depends_on`, `supersedes`, `related_to`, `implements`, `governs`, `supports`, `derives_from`, `records_decision_for`, `documents_change_for`
 - Admin Web UI at `http://localhost:3001` (backward compatible — no new required fields, `relationships` is optional)
 - Notion integration: **not connected** — local file storage only
-- Audit log: **not yet implemented**
 - Database/auth/WordPress/Zoho: **not added**
 
 ### RFP-001 Phases Completed
@@ -68,6 +74,7 @@
 | Phase 4 | Master Document Index | ✅ Complete |
 | Phase 5 | Version Register | ✅ Complete |
 | Phase 6 | Document Relationships | ✅ Complete |
+| Phase 7 | Audit Log | ✅ Complete |
 
 ### How to Run
 

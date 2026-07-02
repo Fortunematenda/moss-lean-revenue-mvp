@@ -6,6 +6,7 @@ import { MasterDocumentIndexService } from './services/master-document-index.ser
 import { ProjectRegistryService } from './services/project-registry.service';
 import { VersionRegisterService } from './services/version-register.service';
 import { DocumentRelationshipsService } from './services/document-relationships.service';
+import { AuditLogService } from './services/audit-log.service';
 import { CreateRepositoryDocumentDto } from './dto/create-repository-document.dto';
 import { DocumentMetadata } from './models/repository-document.model';
 
@@ -15,6 +16,7 @@ jest.mock('./services/master-document-index.service');
 jest.mock('./services/project-registry.service');
 jest.mock('./services/version-register.service');
 jest.mock('./services/document-relationships.service');
+jest.mock('./services/audit-log.service');
 
 const RFP_STORAGE_PATH =
   'storage/repository/physical-risk/moss/technical-specifications/specification/MOSS-CAT-901-SPEC-001/v1.0/';
@@ -70,6 +72,13 @@ const MOCK_RELATIONSHIPS_PATH =
 
 const mockDocumentRelationshipsService = {
   updateRelationshipsForApprovedDocument: jest.fn(),
+};
+
+const MOCK_AUDIT_LOG_PATH =
+  'storage/repository/physical-risk/moss/audit-log/audit-log.json';
+
+const mockAuditLogService = {
+  recordEvent: jest.fn(),
 };
 
 const MOCK_PROJECT_CONFIG = {
@@ -141,6 +150,7 @@ describe('RepositoryGatewayService', () => {
       markdownRelationshipsPath: MOCK_RELATIONSHIPS_PATH.replace('.json', '.md'),
       relationshipCount: 0,
     });
+    mockAuditLogService.recordEvent.mockReturnValue({ auditLogPath: MOCK_AUDIT_LOG_PATH });
     service = new RepositoryGatewayService(
       mockStorageService as unknown as RepositoryStorageService,
       mockRoutingService as unknown as RepositoryRoutingService,
@@ -148,6 +158,7 @@ describe('RepositoryGatewayService', () => {
       mockProjectRegistry as unknown as ProjectRegistryService,
       mockVersionRegisterService as unknown as VersionRegisterService,
       mockDocumentRelationshipsService as unknown as DocumentRelationshipsService,
+      mockAuditLogService as unknown as AuditLogService,
     );
   });
 
@@ -893,6 +904,195 @@ describe('RepositoryGatewayService', () => {
       mockWriteWithRelCount(1);
       const result = service.create(dtoWithRelationships);
       expect(result.documentRelationshipsPath).toContain('document-relationships.json');
+    });
+  });
+
+  describe('create — Audit Log integration', () => {
+    const mockWrite = () =>
+      mockStorageService.writeApprovedDocument.mockReturnValue({
+        documentId: 'MOSS-CAT-901-SPEC-001__v1.0',
+        storagePath: RFP_STORAGE_PATH,
+        documentPath: RFP_STORAGE_PATH + 'document.md',
+        metadataPath: RFP_STORAGE_PATH + 'metadata.json',
+      });
+
+    const getRecordedEventTypes = () =>
+      mockAuditLogService.recordEvent.mock.calls.map((c: [unknown, { eventType: string }]) => c[1].eventType);
+
+    it('approved document records document_received', () => {
+      mockWrite();
+      service.create(baseApprovedDto);
+      expect(getRecordedEventTypes()).toContain('document_received');
+    });
+
+    it('approved document records metadata_validated', () => {
+      mockWrite();
+      service.create(baseApprovedDto);
+      expect(getRecordedEventTypes()).toContain('metadata_validated');
+    });
+
+    it('approved document records route_resolved', () => {
+      mockWrite();
+      service.create(baseApprovedDto);
+      expect(getRecordedEventTypes()).toContain('route_resolved');
+    });
+
+    it('approved document records document_stored', () => {
+      mockWrite();
+      service.create(baseApprovedDto);
+      expect(getRecordedEventTypes()).toContain('document_stored');
+    });
+
+    it('approved document records master_index_updated', () => {
+      mockWrite();
+      service.create(baseApprovedDto);
+      expect(getRecordedEventTypes()).toContain('master_index_updated');
+    });
+
+    it('approved document records version_register_updated', () => {
+      mockWrite();
+      service.create(baseApprovedDto);
+      expect(getRecordedEventTypes()).toContain('version_register_updated');
+    });
+
+    it('approved document records relationships_updated', () => {
+      mockWrite();
+      service.create(baseApprovedDto);
+      expect(getRecordedEventTypes()).toContain('relationships_updated');
+    });
+
+    it('approved document records submission_completed', () => {
+      mockWrite();
+      service.create(baseApprovedDto);
+      expect(getRecordedEventTypes()).toContain('submission_completed');
+    });
+
+    it('response includes auditLogged: true for approved documents', () => {
+      mockWrite();
+      const result = service.create(baseApprovedDto);
+      expect(result.auditLogged).toBe(true);
+    });
+
+    it('response includes auditLogPath for approved documents', () => {
+      mockWrite();
+      const result = service.create(baseApprovedDto);
+      expect(result.auditLogPath).toBe(MOCK_AUDIT_LOG_PATH);
+    });
+
+    it('draft document records draft_or_review_skipped_storage', () => {
+      service.create(baseDraftDto);
+      expect(getRecordedEventTypes()).toContain('draft_or_review_skipped_storage');
+    });
+
+    it('review document records draft_or_review_skipped_storage', () => {
+      service.create({ ...baseDraftDto, status: 'review' as const });
+      expect(getRecordedEventTypes()).toContain('draft_or_review_skipped_storage');
+    });
+
+    it('draft document records submission_completed', () => {
+      service.create(baseDraftDto);
+      expect(getRecordedEventTypes()).toContain('submission_completed');
+    });
+
+    it('response includes auditLogged: true for draft documents', () => {
+      const result = service.create(baseDraftDto);
+      expect(result.auditLogged).toBe(true);
+    });
+
+    it('validation failure records validation_failed', () => {
+      const invalidDto = { ...baseDraftDto, documentTitle: '' };
+      try { service.create(invalidDto as CreateRepositoryDocumentDto); } catch { /* expected */ }
+      expect(getRecordedEventTypes()).toContain('validation_failed');
+    });
+
+    it('validation failure still throws BadRequestException', () => {
+      const invalidDto = { ...baseDraftDto, documentTitle: '' };
+      expect(() => service.create(invalidDto as CreateRepositoryDocumentDto)).toThrow(BadRequestException);
+    });
+
+    it('routing failure records routing_failed', () => {
+      mockRoutingService.resolveRoute.mockImplementation(() => { throw new Error('Routing error'); });
+      expect(() => service.create(baseApprovedDto)).toThrow('Routing error');
+      expect(getRecordedEventTypes()).toContain('routing_failed');
+    });
+
+    it('routing failure rethrows original error', () => {
+      mockRoutingService.resolveRoute.mockImplementation(() => { throw new Error('Route not found'); });
+      expect(() => service.create(baseApprovedDto)).toThrow('Route not found');
+    });
+
+    it('duplicate conflict records duplicate_conflict', () => {
+      mockStorageService.writeApprovedDocument.mockImplementation(() => {
+        throw new ConflictException('Version folder already exists — conflict');
+      });
+      expect(() => service.create(baseApprovedDto)).toThrow(ConflictException);
+      expect(getRecordedEventTypes()).toContain('duplicate_conflict');
+    });
+
+    it('storage failure records storage_failed', () => {
+      mockStorageService.writeApprovedDocument.mockImplementation(() => {
+        throw new Error('Disk write error');
+      });
+      expect(() => service.create(baseApprovedDto)).toThrow('Disk write error');
+      expect(getRecordedEventTypes()).toContain('storage_failed');
+    });
+
+    it('storage failure rethrows original error', () => {
+      mockStorageService.writeApprovedDocument.mockImplementation(() => {
+        throw new Error('Disk write error');
+      });
+      expect(() => service.create(baseApprovedDto)).toThrow('Disk write error');
+    });
+
+    it('master index failure records master_index_failed', () => {
+      mockWrite();
+      mockMasterIndexService.updateIndexForApprovedDocument.mockImplementation(() => {
+        throw new Error('Index failed');
+      });
+      expect(() => service.create(baseApprovedDto)).toThrow('Index failed');
+      expect(getRecordedEventTypes()).toContain('master_index_failed');
+    });
+
+    it('master index failure rethrows original error', () => {
+      mockWrite();
+      mockMasterIndexService.updateIndexForApprovedDocument.mockImplementation(() => {
+        throw new Error('Index error');
+      });
+      expect(() => service.create(baseApprovedDto)).toThrow('Index error');
+    });
+
+    it('version register failure records version_register_failed', () => {
+      mockWrite();
+      mockVersionRegisterService.updateVersionRegisterForApprovedDocument.mockImplementation(() => {
+        throw new Error('Register failed');
+      });
+      expect(() => service.create(baseApprovedDto)).toThrow('Register failed');
+      expect(getRecordedEventTypes()).toContain('version_register_failed');
+    });
+
+    it('version register failure rethrows original error', () => {
+      mockWrite();
+      mockVersionRegisterService.updateVersionRegisterForApprovedDocument.mockImplementation(() => {
+        throw new Error('Register error');
+      });
+      expect(() => service.create(baseApprovedDto)).toThrow('Register error');
+    });
+
+    it('relationships failure records relationships_failed', () => {
+      mockWrite();
+      mockDocumentRelationshipsService.updateRelationshipsForApprovedDocument.mockImplementation(() => {
+        throw new Error('Relationships failed');
+      });
+      expect(() => service.create(baseApprovedDto)).toThrow('Relationships failed');
+      expect(getRecordedEventTypes()).toContain('relationships_failed');
+    });
+
+    it('relationships failure rethrows original error', () => {
+      mockWrite();
+      mockDocumentRelationshipsService.updateRelationshipsForApprovedDocument.mockImplementation(() => {
+        throw new Error('Rel error');
+      });
+      expect(() => service.create(baseApprovedDto)).toThrow('Rel error');
     });
   });
 });

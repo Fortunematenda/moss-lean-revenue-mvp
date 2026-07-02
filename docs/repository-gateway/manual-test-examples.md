@@ -80,6 +80,8 @@ curl -X POST http://localhost:3000/api/repository-gateway/documents \
 - `versionRegisterPath` = `"storage/repository/physical-risk/moss/version-register/version-register.json"`
 - `relationshipsUpdated` = `false` (no relationships supplied in this example)
 - `relationshipCount` = `0`
+- `auditLogged` = `true`
+- `auditLogPath` = `"storage/repository/physical-risk/moss/audit-log/audit-log.json"`
 
 **Files written to disk:**
 ```
@@ -91,6 +93,8 @@ storage/repository/physical-risk/moss/version-register/version-register.json
 storage/repository/physical-risk/moss/version-register/version-register.md
 storage/repository/physical-risk/moss/document-relationships/document-relationships.json
 storage/repository/physical-risk/moss/document-relationships/document-relationships.md
+storage/repository/physical-risk/moss/audit-log/audit-log.json
+storage/repository/physical-risk/moss/audit-log/audit-log.md
 ```
 
 **Note:** Add `"relationships": [{ "targetDocumentCode": "...", "relationshipType": "references" }]` to the payload to create relationship records. `relationships` is optional.

@@ -2,7 +2,7 @@
 
 **Document:** rfp-001-implementation-plan.md
 **RFP Reference:** RFP-001 Multi-Project Repository Import Gateway v1.1
-**Status:** Phases 1–6 complete. Phases 7–10 planned.
+**Status:** Phases 1–7 complete. Phases 8–10 planned.
 
 ---
 
@@ -119,11 +119,17 @@ apps/api/src/modules/repository-gateway/
 
 ## Phase 6 — Document Relationships ✅ Complete
 
-`DocumentRelationshipsService` implemented. Approved documents may optionally supply a `relationships` array in the request payload. Each entry defines a `targetDocumentCode`, optional `targetVersion`, `relationshipType`, and optional `relationshipLabel`/`relationshipReason`. Supported relationship types: `references`, `depends_on`, `supersedes`, `related_to`, `implements`, `governs`, `supports`, `derives_from`, `records_decision_for`, `documents_change_for`. Target metadata is enriched automatically from the Master Document Index when the target document is found. If not found, the relationship is still created with the available fields. Duplicates are updated not duplicated. Files written: `document-relationships.json` and `document-relationships.md` under `[repositoryRoot]/document-relationships/`. Relationships update only occurs after successful storage, Master Document Index update, and Version Register update. `relationships` field in DTO is optional — Admin Web UI remains backward compatible. API response includes `relationshipsUpdated`, `documentRelationshipsPath`, and `relationshipCount`. Audit log not yet implemented. Notion not connected.
+`DocumentRelationshipsService` implemented. Approved documents may optionally supply relationships. Supported relationship types: `references`, `depends_on`, `supersedes`, `related_to`, `implements`, `governs`, `supports`, `derives_from`, `records_decision_for`, `documents_change_for`. Target metadata enriched from Master Document Index. API response includes `relationshipsUpdated`, `documentRelationshipsPath`, `relationshipCount`.
 
 ---
 
-## Phase 7 (formerly Phase 6) — Routing Engine Deep Integration
+## Phase 7 — Audit Log ✅ Complete
+
+`AuditLogService` implemented. Every approved submission records the full pipeline as individual audit events: `document_received` → `metadata_validated` → `route_resolved` → `document_stored` → `master_index_updated` → `version_register_updated` → `relationships_updated` → `submission_completed`. Draft/review submissions record `draft_or_review_skipped_storage` and `submission_completed`. Failures record `validation_failed`, `routing_failed`, `duplicate_conflict`, `storage_failed`, `master_index_failed`, `version_register_failed`, or `relationships_failed` before rethrowing the original error. Events are appended (never overwritten) and sorted by timestamp. Files written: `audit-log.json` and `audit-log.md` under `[repositoryRoot]/audit-log/`. API response includes `auditLogged: true` and `auditLogPath`. Notion not connected.
+
+---
+
+## Phase 8 — Routing Engine Deep Integration
 
 ### Purpose
 Further deepen the routing engine with support for: which project it belongs to, which section within that project, which repository provider, and what the final storage path should be.

@@ -23,7 +23,8 @@ Users create or receive document content from external sources (ChatGPT, Claude,
 11. **System updates the Master Document Index** — `master-document-index.json` and `master-document-index.md` under `[repositoryRoot]/master-document-index/`
 12. **System updates the Version Register** — `version-register.json` and `version-register.md` under `[repositoryRoot]/version-register/`
 13. **System processes any supplied document relationships** — `document-relationships.json` and `document-relationships.md` under `[repositoryRoot]/document-relationships/` (relationships are optional)
-14. System preserves version history — no existing approved version is ever overwritten
+14. **System records audit events** — every step of the pipeline is logged to `audit-log.json` and `audit-log.md` under `[repositoryRoot]/audit-log/`
+15. System preserves version history — no existing approved version is ever overwritten
 
 ## Approved-Only Rule
 
@@ -82,12 +83,12 @@ Repository Gateway v1 is designed as the foundation for:
 | Master Document Index JSON + Markdown | ✅ Complete |
 | Version Register JSON + Markdown | ✅ Complete |
 | Document Relationships JSON + Markdown (optional) | ✅ Complete |
+| Audit Log JSON + Markdown (all pipeline events) | ✅ Complete |
 | List stored approved documents | ✅ Complete |
 | Filter documents (10 filter fields) | ✅ Complete |
 | Retrieve document by `documentId` | ✅ Complete |
 | Retrieve document with `includeContent=true` | ✅ Complete |
 | Storage root via `REPOSITORY_STORAGE_ROOT` env | ✅ Complete |
-| Audit event persistence | ⏳ Planned |
 | Notion integration | ⏳ Planned |
 | PostgreSQL persistence | ⏳ Deferred |
 | Authentication / authorisation | ⏳ Deferred |

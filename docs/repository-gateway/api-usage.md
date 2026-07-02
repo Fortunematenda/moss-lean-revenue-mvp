@@ -106,7 +106,9 @@ The `documentId` is included in:
     "versionRegisterPath": "storage/repository/physical-risk/moss/version-register/version-register.json",
     "relationshipsUpdated": true,
     "documentRelationshipsPath": "storage/repository/physical-risk/moss/document-relationships/document-relationships.json",
-    "relationshipCount": 1
+    "relationshipCount": 1,
+    "auditLogged": true,
+    "auditLogPath": "storage/repository/physical-risk/moss/audit-log/audit-log.json"
   },
   "timestamp": "2026-07-02T..."
 }
@@ -132,6 +134,30 @@ storage/repository/physical-risk/moss/master-document-index/master-document-inde
 - Draft and review documents are **not** indexed.
 - If the same `documentId` is re-submitted, the entry is **updated** (not duplicated).
 - Entries are sorted by `documentCode` then `version`.
+
+---
+
+### Audit Log
+
+Every submission records audit events regardless of status. Approved submissions record the full pipeline. Draft/review submissions record skipped-storage events. Failures and conflicts are also audited and the original error is still thrown.
+
+| File | Path |
+|------|------|
+| JSON | `[repositoryRoot]/audit-log/audit-log.json` |
+| Markdown | `[repositoryRoot]/audit-log/audit-log.md` |
+
+**Pipeline event types (in order for approved submissions):**
+`document_received` → `metadata_validated` → `route_resolved` → `document_stored` → `master_index_updated` → `version_register_updated` → `relationships_updated` → `submission_completed`
+
+**Failure event types:**
+`validation_failed`, `routing_failed`, `duplicate_conflict`, `storage_failed`, `master_index_failed`, `version_register_failed`, `relationships_failed`
+
+**Draft/review event types:**
+`document_received` → `metadata_validated` → `draft_or_review_skipped_storage` → `submission_completed`
+
+- Events are appended; existing events are never overwritten.
+- Events are sorted by timestamp ascending.
+- `auditLogged: true` and `auditLogPath` are always included in the response when audit succeeds.
 
 ---
 

@@ -7,10 +7,11 @@ import { RepositoryRoutingService } from './services/repository-routing.service'
 import { MasterDocumentIndexService } from './services/master-document-index.service';
 import { VersionRegisterService } from './services/version-register.service';
 import { DocumentRelationshipsService } from './services/document-relationships.service';
+import { AuditLogService } from './services/audit-log.service';
 
 @Module({
   controllers: [RepositoryGatewayController],
-  providers: [RepositoryGatewayService, RepositoryStorageService, ProjectRegistryService, RepositoryRoutingService, MasterDocumentIndexService, VersionRegisterService, DocumentRelationshipsService],
-  exports: [RepositoryGatewayService, ProjectRegistryService, RepositoryRoutingService, MasterDocumentIndexService, VersionRegisterService, DocumentRelationshipsService],
+  providers: [RepositoryGatewayService, RepositoryStorageService, ProjectRegistryService, RepositoryRoutingService, MasterDocumentIndexService, VersionRegisterService, DocumentRelationshipsService, AuditLogService],
+  exports: [RepositoryGatewayService, ProjectRegistryService, RepositoryRoutingService, MasterDocumentIndexService, VersionRegisterService, DocumentRelationshipsService, AuditLogService],
 })
 export class RepositoryGatewayModule {}
