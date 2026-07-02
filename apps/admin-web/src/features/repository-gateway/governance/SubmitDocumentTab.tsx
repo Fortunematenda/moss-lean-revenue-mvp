@@ -225,6 +225,7 @@ export default function SubmitDocumentTab({ onSubmitSuccess }: Props) {
         versionRegisterUpdated: data?.versionRegisterUpdated,
         auditLogged: data?.auditLogged,
       });
+      reset();
       onSubmitSuccess();
     } catch (err: unknown) {
       const e = err as { status?: number; body?: { message?: string; error?: string } };
