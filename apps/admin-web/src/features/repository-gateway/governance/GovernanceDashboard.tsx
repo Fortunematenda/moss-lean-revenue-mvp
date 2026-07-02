@@ -53,7 +53,6 @@ export default function GovernanceDashboard() {
           <span className={styles.brandAccent}>MOSS</span> Admin
         </span>
         <div className={styles.topBarNav}>
-          <a href="/" className={styles.topBarLink}>Repository Gateway v1</a>
           <span className={styles.topBarCurrent}>Governance Dashboard</span>
         </div>
       </nav>
@@ -61,7 +60,7 @@ export default function GovernanceDashboard() {
       <div className={styles.header}>
         <div className={styles.headerInner}>
           <div className={styles.headerTop}>
-            <h1 className={styles.pageTitle}>Repository Gateway — Governance Dashboard</h1>
+            <h1 className={styles.pageTitle}>MOSS Repository Gateway — Governance Dashboard</h1>
           </div>
           <p className={styles.pageSub}>
             Inspect governance state, verify the Project Registry, and submit demo documents — all without PowerShell.

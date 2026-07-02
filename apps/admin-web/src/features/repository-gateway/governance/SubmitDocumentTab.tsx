@@ -11,11 +11,11 @@ export default function SubmitDocumentTab({ onSubmitSuccess }: Props) {
   return (
     <div>
       <div className={styles.card} style={{ marginBottom: '1.25rem' }}>
-        <div className={styles.sectionHeading}>Submit Document (v1 Form)</div>
+        <div className={styles.sectionHeading}>Submit Document</div>
         <p className={styles.sectionSubheading}>
-          The original Repository Gateway v1 submission form. Submit documents with full metadata,
-          module/chapter hierarchy, and content. Approved documents are stored in the repository;
-          draft and review documents are validated but not stored.
+          Documents submitted here are sent into the Repository Gateway. Approved documents are validated,
+          routed, stored, indexed, versioned, and audited automatically. Draft and review documents are
+          validated but not stored in the official repository path.
         </p>
       </div>
       <DocumentForm onSuccess={onSubmitSuccess} />
