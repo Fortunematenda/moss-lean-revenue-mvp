@@ -1,0 +1,56 @@
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Storage
+# Note: README.md files are allowed in storage directories
+storage/repository/
+!storage/repository/**/README.md
+!storage/repository/**/.gitkeep
+storage/generated-reports/
+!storage/generated-reports/**/README.md
+!storage/generated-reports/**/.gitkeep
+storage/uploads/
+!storage/uploads/**/README.md
+!storage/uploads/**/.gitkeep
+storage/temp/
+!storage/temp/**/README.md
+!storage/temp/**/.gitkeep
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+
+# Logs
+logs/
+*.log
+
+# Testing
+coverage/
+.nyc_output/
+
+# Temporary files
+tmp/
+temp/
