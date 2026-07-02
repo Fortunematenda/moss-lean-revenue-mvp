@@ -2,7 +2,7 @@
 
 **Document:** rfp-001-implementation-plan.md
 **RFP Reference:** RFP-001 Multi-Project Repository Import Gateway v1.1
-**Status:** Phases 1–4 complete. Phases 5–10 planned.
+**Status:** Phases 1–5 complete. Phases 6–10 planned.
 
 ---
 
@@ -107,11 +107,17 @@ apps/api/src/modules/repository-gateway/
 
 ## Phase 4 — Master Document Index ✅ Complete
 
-`MasterDocumentIndexService` implemented. Every approved document automatically updates `master-document-index.json` and `master-document-index.md` under `[repositoryRoot]/master-document-index/`. The JSON is machine-readable; the Markdown is human-readable for demo/review. Entries are sorted by `documentCode` then `version`. Duplicate entries are updated, not duplicated. If storage write fails, the index is not updated. Draft/review documents do not update the index. API response now includes `indexUpdated: true` and `masterDocumentIndexPath`. Notion not connected. Version Register not yet implemented.
+`MasterDocumentIndexService` implemented. Every approved document automatically updates `master-document-index.json` and `master-document-index.md` under `[repositoryRoot]/master-document-index/`. Entries sorted by `documentCode` then `version`. Duplicates updated, not duplicated. API response includes `indexUpdated: true` and `masterDocumentIndexPath`.
 
 ---
 
-## Phase 5 (formerly Phase 4) — Routing Engine Deep Integration
+## Phase 5 — Version Register ✅ Complete
+
+`VersionRegisterService` implemented. Every approved document automatically updates `version-register.json` and `version-register.md` under `[repositoryRoot]/version-register/`. Documents grouped by `documentCode`. Versions sorted semantically (`v1.0`, `v1.1`, `v2.0`). `latestVersion`, `latestDocumentId`, `latestStatus`, `latestStoragePath` always reflect the newest version. Version Register update only occurs after successful storage and Master Document Index update. API response includes `versionRegisterUpdated: true` and `versionRegisterPath`. Relationship updates not yet implemented. Notion not connected.
+
+---
+
+## Phase 6 (formerly Phase 5) — Routing Engine Deep Integration
 
 ### Purpose
 Further deepen the routing engine with support for: which project it belongs to, which section within that project, which repository provider, and what the final storage path should be.

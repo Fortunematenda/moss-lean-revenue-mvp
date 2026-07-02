@@ -101,7 +101,9 @@ The `documentId` is included in:
       "metadataPath": "storage/repository/.../v1.0/metadata.json"
     },
     "indexUpdated": true,
-    "masterDocumentIndexPath": "storage/repository/physical-risk/moss/master-document-index/master-document-index.json"
+    "masterDocumentIndexPath": "storage/repository/physical-risk/moss/master-document-index/master-document-index.json",
+    "versionRegisterUpdated": true,
+    "versionRegisterPath": "storage/repository/physical-risk/moss/version-register/version-register.json"
   },
   "timestamp": "2026-07-02T..."
 }
@@ -127,6 +129,30 @@ storage/repository/physical-risk/moss/master-document-index/master-document-inde
 - Draft and review documents are **not** indexed.
 - If the same `documentId` is re-submitted, the entry is **updated** (not duplicated).
 - Entries are sorted by `documentCode` then `version`.
+
+---
+
+### Version Register
+
+Every approved document also updates the project's Version Register, which tracks all versions of every document:
+
+| File | Path |
+|------|------|
+| JSON register | `[repositoryRoot]/version-register/version-register.json` |
+| Markdown register | `[repositoryRoot]/version-register/version-register.md` |
+
+**Example paths (MOSS project):**
+```
+storage/repository/physical-risk/moss/version-register/version-register.json
+storage/repository/physical-risk/moss/version-register/version-register.md
+```
+
+- Documents are grouped by `documentCode`.
+- Versions are sorted semantically (`v1.0`, `v1.1`, `v2.0`).
+- `latestVersion`, `latestDocumentId`, `latestStatus`, `latestStoragePath` are always up to date.
+- If the same `documentId` is re-submitted, the entry is **updated** (not duplicated).
+- Draft and review documents are **not** registered.
+- Version Register update only happens after successful storage **and** Master Document Index update.
 
 ---
 

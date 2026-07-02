@@ -10,6 +10,7 @@ import { RepositoryRouteResult } from './models/repository-routing.model';
 import { DEFAULT_PROJECT_ID } from './services/project-registry.service';
 import { MasterDocumentIndexService } from './services/master-document-index.service';
 import { ProjectRegistryService } from './services/project-registry.service';
+import { VersionRegisterService } from './services/version-register.service';
 
 @Injectable()
 export class RepositoryGatewayService {
@@ -18,6 +19,7 @@ export class RepositoryGatewayService {
     private readonly routingService: RepositoryRoutingService,
     private readonly masterIndexService: MasterDocumentIndexService,
     private readonly projectRegistry: ProjectRegistryService,
+    private readonly versionRegisterService: VersionRegisterService,
   ) {}
 
   create(dto: CreateRepositoryDocumentDto): {
@@ -26,6 +28,8 @@ export class RepositoryGatewayService {
     storedFiles?: { documentPath: string; metadataPath: string };
     indexUpdated?: boolean;
     masterDocumentIndexPath?: string;
+    versionRegisterUpdated?: boolean;
+    versionRegisterPath?: string;
   } {
     const validation = validateCreateDocument(dto);
 
@@ -44,6 +48,8 @@ export class RepositoryGatewayService {
     let routingResult: RepositoryRouteResult | null = null;
     let indexUpdated = false;
     let masterDocumentIndexPath: string | undefined;
+    let versionRegisterUpdated = false;
+    let versionRegisterPath: string | undefined;
 
     if (isApproved) {
       const projectId = dto.projectId ?? DEFAULT_PROJECT_ID;
@@ -114,6 +120,13 @@ export class RepositoryGatewayService {
       );
       indexUpdated = true;
       masterDocumentIndexPath = indexResult.indexPath;
+
+      const registerResult = this.versionRegisterService.updateVersionRegisterForApprovedDocument(
+        projectConfig,
+        indexMetadata,
+      );
+      versionRegisterUpdated = true;
+      versionRegisterPath = registerResult.registerPath;
     }
 
     const document = {
@@ -138,7 +151,15 @@ export class RepositoryGatewayService {
       ? `Document approved and written to local repository at: ${resolvedStoragePath}`
       : `Document submitted with status "${dto.status}" — document remains outside the official repository until approved.`;
 
-    return { message, document, storedFiles, indexUpdated: indexUpdated || undefined, masterDocumentIndexPath };
+    return {
+      message,
+      document,
+      storedFiles,
+      indexUpdated: indexUpdated || undefined,
+      masterDocumentIndexPath,
+      versionRegisterUpdated: versionRegisterUpdated || undefined,
+      versionRegisterPath,
+    };
   }
 
   findAll(filters?: DocumentFilterDto): { message: string; documents: DocumentMetadata[]; total: number } {

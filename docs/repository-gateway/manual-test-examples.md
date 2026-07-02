@@ -76,6 +76,8 @@ curl -X POST http://localhost:3000/api/repository-gateway/documents \
 - `storedFiles.documentPath` and `storedFiles.metadataPath` both present
 - `indexUpdated` = `true`
 - `masterDocumentIndexPath` = `"storage/repository/physical-risk/moss/master-document-index/master-document-index.json"`
+- `versionRegisterUpdated` = `true`
+- `versionRegisterPath` = `"storage/repository/physical-risk/moss/version-register/version-register.json"`
 
 **Files written to disk:**
 ```
@@ -83,6 +85,8 @@ storage/repository/physical-risk/moss/technical-specifications/specification/MOS
 storage/repository/physical-risk/moss/technical-specifications/specification/MOSS-CAT-901-SPEC-001/v1.0/metadata.json
 storage/repository/physical-risk/moss/master-document-index/master-document-index.json
 storage/repository/physical-risk/moss/master-document-index/master-document-index.md
+storage/repository/physical-risk/moss/version-register/version-register.json
+storage/repository/physical-risk/moss/version-register/version-register.md
 ```
 
 ---

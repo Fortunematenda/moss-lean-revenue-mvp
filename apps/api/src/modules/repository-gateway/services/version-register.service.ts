@@ -1,0 +1,235 @@
+import * as fs from 'fs';
+import * as path from 'path';
+import { Injectable, Logger } from '@nestjs/common';
+import { ProjectConfig } from '../models/project-registry.model';
+import {
+  VersionRegister,
+  VersionRegisterDocument,
+  VersionRegisterEntry,
+} from '../models/version-register.model';
+
+const LOGICAL_PREFIX = 'storage/repository/';
+const REGISTER_FOLDER_KEY = 'version-register';
+const REGISTER_JSON_FILENAME = 'version-register.json';
+const REGISTER_MD_FILENAME = 'version-register.md';
+
+function resolveRepositoryRoot(): string {
+  if (process.env.REPOSITORY_STORAGE_ROOT) {
+    const root = process.env.REPOSITORY_STORAGE_ROOT;
+    return path.isAbsolute(root)
+      ? root
+      : path.resolve(process.cwd(), '../../', root);
+  }
+  return path.resolve(process.cwd(), '../../', 'storage/repository');
+}
+
+function logicalToAbsolute(logicalPath: string): string {
+  const repositoryRoot = resolveRepositoryRoot();
+  const subPath = logicalPath.startsWith(LOGICAL_PREFIX)
+    ? logicalPath.slice(LOGICAL_PREFIX.length)
+    : logicalPath;
+  return path.resolve(repositoryRoot, subPath);
+}
+
+@Injectable()
+export class VersionRegisterService {
+  private readonly logger = new Logger(VersionRegisterService.name);
+
+  getRegisterPath(projectConfig: ProjectConfig): string {
+    return `${projectConfig.repositoryRoot}/${REGISTER_FOLDER_KEY}/${REGISTER_JSON_FILENAME}`;
+  }
+
+  getMarkdownRegisterPath(projectConfig: ProjectConfig): string {
+    return `${projectConfig.repositoryRoot}/${REGISTER_FOLDER_KEY}/${REGISTER_MD_FILENAME}`;
+  }
+
+  compareVersions(a: string, b: string): number {
+    const parse = (v: string): number[] => {
+      const clean = v.startsWith('v') ? v.slice(1) : v;
+      return clean.split('.').map((p) => parseInt(p, 10) || 0);
+    };
+    const pa = parse(a);
+    const pb = parse(b);
+    const len = Math.max(pa.length, pb.length);
+    for (let i = 0; i < len; i++) {
+      const diff = (pa[i] ?? 0) - (pb[i] ?? 0);
+      if (diff !== 0) return diff;
+    }
+    return 0;
+  }
+
+  buildVersionEntry(metadata: Record<string, unknown>): VersionRegisterEntry {
+    return {
+      documentId: String(metadata['documentId'] ?? ''),
+      documentCode: String(metadata['documentCode'] ?? ''),
+      documentTitle: String(metadata['documentTitle'] ?? ''),
+      documentType: String(metadata['documentType'] ?? ''),
+      version: String(metadata['version'] ?? ''),
+      status: String(metadata['status'] ?? ''),
+      projectId: String(metadata['projectId'] ?? ''),
+      fileType: metadata['fileType'] != null ? String(metadata['fileType']) : null,
+      sourcePlatform: String(metadata['sourcePlatform'] ?? ''),
+      sectionKey: metadata['sectionKey'] != null ? String(metadata['sectionKey']) : null,
+      sectionDisplayName: metadata['sectionDisplayName'] != null ? String(metadata['sectionDisplayName']) : null,
+      storagePath: String(metadata['storagePath'] ?? ''),
+      repositoryProvider: metadata['repositoryProvider'] != null ? String(metadata['repositoryProvider']) : null,
+      routingReason: metadata['routingReason'] != null ? String(metadata['routingReason']) : null,
+      summary: String(metadata['summary'] ?? ''),
+      createdBy: String(metadata['createdBy'] ?? ''),
+      approvedBy: metadata['approvedBy'] != null ? String(metadata['approvedBy']) : null,
+      dateCreated: String(metadata['dateCreated'] ?? ''),
+      dateApproved: metadata['dateApproved'] != null ? String(metadata['dateApproved']) : null,
+      registeredAt: new Date().toISOString(),
+    };
+  }
+
+  renderMarkdownRegister(register: VersionRegister): string {
+    const lines: string[] = [
+      `# Version Register`,
+      ``,
+      `**Project:** ${register.projectName}`,
+      `**Client:** ${register.clientName}`,
+      `**Repository Root:** ${register.repositoryRoot}`,
+      `**Total Documents:** ${register.totalDocuments}`,
+      `**Total Versions:** ${register.totalVersions}`,
+      `**Last Updated:** ${register.lastUpdatedAt}`,
+      ``,
+      `---`,
+      ``,
+    ];
+
+    register.documents.forEach((doc) => {
+      const section = doc.sectionDisplayName ?? doc.sectionKey ?? '—';
+      lines.push(`## ${doc.documentCode} — ${doc.documentTitle}`);
+      lines.push(``);
+      lines.push(`- **Type:** ${doc.documentType}`);
+      lines.push(`- **Section:** ${section}`);
+      lines.push(`- **Latest Version:** ${doc.latestVersion}`);
+      lines.push(`- **Latest Status:** ${doc.latestStatus}`);
+      lines.push(`- **Latest Path:** \`${doc.latestStoragePath}\``);
+      lines.push(``);
+      lines.push(`| Version | Status | Storage Path | Registered At |`);
+      lines.push(`|---------|--------|--------------|---------------|`);
+      doc.versions.forEach((v) => {
+        lines.push(`| ${v.version} | ${v.status} | \`${v.storagePath}\` | ${v.registeredAt} |`);
+      });
+      lines.push(``);
+    });
+
+    lines.push(`---`);
+    lines.push(`*Generated by Repository Gateway — RFP-001 Version Register*`);
+
+    return lines.join('\n');
+  }
+
+  getRegister(projectConfig: ProjectConfig): VersionRegister {
+    const jsonPath = this.getRegisterPath(projectConfig);
+    const absolutePath = logicalToAbsolute(jsonPath);
+
+    if (!fs.existsSync(absolutePath)) {
+      return {
+        projectId: projectConfig.projectId,
+        projectName: projectConfig.projectName,
+        clientName: projectConfig.clientName,
+        repositoryRoot: projectConfig.repositoryRoot,
+        lastUpdatedAt: new Date().toISOString(),
+        totalDocuments: 0,
+        totalVersions: 0,
+        documents: [],
+      };
+    }
+
+    try {
+      const raw = fs.readFileSync(absolutePath, 'utf-8');
+      return JSON.parse(raw) as VersionRegister;
+    } catch (err) {
+      this.logger.warn(`Could not parse version-register.json at ${absolutePath}: ${String(err)}`);
+      return {
+        projectId: projectConfig.projectId,
+        projectName: projectConfig.projectName,
+        clientName: projectConfig.clientName,
+        repositoryRoot: projectConfig.repositoryRoot,
+        lastUpdatedAt: new Date().toISOString(),
+        totalDocuments: 0,
+        totalVersions: 0,
+        documents: [],
+      };
+    }
+  }
+
+  updateVersionRegisterForApprovedDocument(
+    projectConfig: ProjectConfig,
+    metadata: Record<string, unknown>,
+  ): { registerPath: string; markdownRegisterPath: string } {
+    const jsonLogicalPath = this.getRegisterPath(projectConfig);
+    const mdLogicalPath = this.getMarkdownRegisterPath(projectConfig);
+
+    const absoluteJsonPath = logicalToAbsolute(jsonLogicalPath);
+    const absoluteMdPath = logicalToAbsolute(mdLogicalPath);
+    const absoluteFolderPath = path.dirname(absoluteJsonPath);
+
+    if (!fs.existsSync(absoluteFolderPath)) {
+      this.logger.log(`Creating version-register folder: ${absoluteFolderPath}`);
+      fs.mkdirSync(absoluteFolderPath, { recursive: true });
+    }
+
+    const register = this.getRegister(projectConfig);
+    const newEntry = this.buildVersionEntry(metadata);
+    const documentCode = newEntry.documentCode;
+    const documentId = newEntry.documentId;
+
+    let docRecord = register.documents.find((d) => d.documentCode === documentCode);
+
+    if (!docRecord) {
+      docRecord = {
+        documentCode,
+        documentTitle: newEntry.documentTitle,
+        documentType: newEntry.documentType,
+        projectId: newEntry.projectId,
+        sectionKey: newEntry.sectionKey,
+        sectionDisplayName: newEntry.sectionDisplayName,
+        latestVersion: newEntry.version,
+        latestDocumentId: newEntry.documentId,
+        latestStatus: newEntry.status,
+        latestStoragePath: newEntry.storagePath,
+        versions: [],
+      };
+      register.documents.push(docRecord);
+      this.logger.log(`Added new document record to Version Register: ${documentCode}`);
+    }
+
+    const existingVersionIdx = docRecord.versions.findIndex((v) => v.documentId === documentId);
+    if (existingVersionIdx >= 0) {
+      docRecord.versions[existingVersionIdx] = newEntry;
+      this.logger.log(`Updated existing version entry: ${documentId}`);
+    } else {
+      docRecord.versions.push(newEntry);
+      this.logger.log(`Added new version entry: ${documentId}`);
+    }
+
+    docRecord.versions.sort((a, b) => this.compareVersions(a.version, b.version));
+
+    const latestEntry = docRecord.versions[docRecord.versions.length - 1];
+    docRecord.latestVersion = latestEntry.version;
+    docRecord.latestDocumentId = latestEntry.documentId;
+    docRecord.latestStatus = latestEntry.status;
+    docRecord.latestStoragePath = latestEntry.storagePath;
+    docRecord.documentTitle = newEntry.documentTitle;
+
+    register.documents.sort((a, b) => a.documentCode.localeCompare(b.documentCode));
+
+    register.totalDocuments = register.documents.length;
+    register.totalVersions = register.documents.reduce((sum, d) => sum + d.versions.length, 0);
+    register.lastUpdatedAt = new Date().toISOString();
+
+    fs.writeFileSync(absoluteJsonPath, JSON.stringify(register, null, 2), 'utf-8');
+    fs.writeFileSync(absoluteMdPath, this.renderMarkdownRegister(register), 'utf-8');
+
+    this.logger.log(`Version Register written to: ${absoluteFolderPath}`);
+
+    return {
+      registerPath: jsonLogicalPath,
+      markdownRegisterPath: mdLogicalPath,
+    };
+  }
+}

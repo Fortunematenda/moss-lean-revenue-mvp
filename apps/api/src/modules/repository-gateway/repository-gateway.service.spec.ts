@@ -4,6 +4,7 @@ import { RepositoryStorageService } from './services/repository-storage.service'
 import { RepositoryRoutingService } from './services/repository-routing.service';
 import { MasterDocumentIndexService } from './services/master-document-index.service';
 import { ProjectRegistryService } from './services/project-registry.service';
+import { VersionRegisterService } from './services/version-register.service';
 import { CreateRepositoryDocumentDto } from './dto/create-repository-document.dto';
 import { DocumentMetadata } from './models/repository-document.model';
 
@@ -11,6 +12,7 @@ jest.mock('./services/repository-storage.service');
 jest.mock('./services/repository-routing.service');
 jest.mock('./services/master-document-index.service');
 jest.mock('./services/project-registry.service');
+jest.mock('./services/version-register.service');
 
 const RFP_STORAGE_PATH =
   'storage/repository/physical-risk/moss/technical-specifications/specification/MOSS-CAT-901-SPEC-001/v1.0/';
@@ -50,6 +52,15 @@ const mockMasterIndexService = {
 
 const mockProjectRegistry = {
   findByProjectId: jest.fn(),
+};
+
+const MOCK_REGISTER_PATH =
+  'storage/repository/physical-risk/moss/version-register/version-register.json';
+const MOCK_MD_REGISTER_PATH =
+  'storage/repository/physical-risk/moss/version-register/version-register.md';
+
+const mockVersionRegisterService = {
+  updateVersionRegisterForApprovedDocument: jest.fn(),
 };
 
 const MOCK_PROJECT_CONFIG = {
@@ -112,11 +123,16 @@ describe('RepositoryGatewayService', () => {
       markdownIndexPath: MOCK_MD_INDEX_PATH,
     });
     mockProjectRegistry.findByProjectId.mockReturnValue(MOCK_PROJECT_CONFIG);
+    mockVersionRegisterService.updateVersionRegisterForApprovedDocument.mockReturnValue({
+      registerPath: MOCK_REGISTER_PATH,
+      markdownRegisterPath: MOCK_MD_REGISTER_PATH,
+    });
     service = new RepositoryGatewayService(
       mockStorageService as unknown as RepositoryStorageService,
       mockRoutingService as unknown as RepositoryRoutingService,
       mockMasterIndexService as unknown as MasterDocumentIndexService,
       mockProjectRegistry as unknown as ProjectRegistryService,
+      mockVersionRegisterService as unknown as VersionRegisterService,
     );
   });
 
@@ -624,6 +640,105 @@ describe('RepositoryGatewayService', () => {
         expect.objectContaining({
           sectionKey: 'technical-specifications',
           documentCode: 'MOSS-CAT-901-SPEC-001',
+        }),
+      );
+    });
+  });
+
+  describe('create — Version Register integration', () => {
+    const mockWrite = () =>
+      mockStorageService.writeApprovedDocument.mockReturnValue({
+        documentId: 'MOSS-CAT-901-SPEC-001__v1.0',
+        storagePath: RFP_STORAGE_PATH,
+        documentPath: RFP_STORAGE_PATH + 'document.md',
+        metadataPath: RFP_STORAGE_PATH + 'metadata.json',
+      });
+
+    it('calls versionRegisterService.updateVersionRegisterForApprovedDocument for approved documents', () => {
+      mockWrite();
+      service.create(baseApprovedDto);
+      expect(mockVersionRegisterService.updateVersionRegisterForApprovedDocument).toHaveBeenCalledTimes(1);
+    });
+
+    it('response includes versionRegisterUpdated: true for approved documents', () => {
+      mockWrite();
+      const result = service.create(baseApprovedDto);
+      expect(result.versionRegisterUpdated).toBe(true);
+    });
+
+    it('response includes versionRegisterPath for approved documents', () => {
+      mockWrite();
+      const result = service.create(baseApprovedDto);
+      expect(result.versionRegisterPath).toBe(MOCK_REGISTER_PATH);
+    });
+
+    it('versionRegisterPath contains version-register.json', () => {
+      mockWrite();
+      const result = service.create(baseApprovedDto);
+      expect(result.versionRegisterPath).toContain('version-register.json');
+    });
+
+    it('does not call versionRegisterService for draft documents', () => {
+      service.create(baseDraftDto);
+      expect(mockVersionRegisterService.updateVersionRegisterForApprovedDocument).not.toHaveBeenCalled();
+    });
+
+    it('does not call versionRegisterService for review documents', () => {
+      service.create({ ...baseDraftDto, status: 'review' as const });
+      expect(mockVersionRegisterService.updateVersionRegisterForApprovedDocument).not.toHaveBeenCalled();
+    });
+
+    it('versionRegisterUpdated is undefined for draft documents', () => {
+      const result = service.create(baseDraftDto);
+      expect(result.versionRegisterUpdated).toBeUndefined();
+    });
+
+    it('does not call versionRegisterService when storage write throws ConflictException', () => {
+      mockStorageService.writeApprovedDocument.mockImplementation(() => {
+        throw new ConflictException('Version folder already exists');
+      });
+      expect(() => service.create(baseApprovedDto)).toThrow(ConflictException);
+      expect(mockVersionRegisterService.updateVersionRegisterForApprovedDocument).not.toHaveBeenCalled();
+    });
+
+    it('does not call versionRegisterService when masterIndexService throws', () => {
+      mockWrite();
+      mockMasterIndexService.updateIndexForApprovedDocument.mockImplementation(() => {
+        throw new Error('Index update failed');
+      });
+      expect(() => service.create(baseApprovedDto)).toThrow('Index update failed');
+      expect(mockVersionRegisterService.updateVersionRegisterForApprovedDocument).not.toHaveBeenCalled();
+    });
+
+    it('version register is called only after successful storage and index update', () => {
+      mockWrite();
+      service.create(baseApprovedDto);
+      const storageOrder = mockStorageService.writeApprovedDocument.mock.invocationCallOrder[0];
+      const indexOrder = mockMasterIndexService.updateIndexForApprovedDocument.mock.invocationCallOrder[0];
+      const registerOrder =
+        mockVersionRegisterService.updateVersionRegisterForApprovedDocument.mock.invocationCallOrder[0];
+      expect(indexOrder).toBeGreaterThan(storageOrder);
+      expect(registerOrder).toBeGreaterThan(indexOrder);
+    });
+
+    it('passes projectConfig to versionRegisterService', () => {
+      mockWrite();
+      service.create(baseApprovedDto);
+      expect(mockVersionRegisterService.updateVersionRegisterForApprovedDocument).toHaveBeenCalledWith(
+        expect.objectContaining({ projectId: 'physical-risk-moss' }),
+        expect.anything(),
+      );
+    });
+
+    it('passes metadata with sectionKey and documentCode to versionRegisterService', () => {
+      mockWrite();
+      service.create(baseApprovedDto);
+      expect(mockVersionRegisterService.updateVersionRegisterForApprovedDocument).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({
+          sectionKey: 'technical-specifications',
+          documentCode: 'MOSS-CAT-901-SPEC-001',
+          version: 'v1.0',
         }),
       );
     });
