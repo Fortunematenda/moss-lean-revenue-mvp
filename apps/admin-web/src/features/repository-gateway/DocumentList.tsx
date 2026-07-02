@@ -123,9 +123,9 @@ export default function DocumentList({ refreshKey, onView }: Props) {
             <tbody>
               {docs.map((doc) => (
                 <tr key={doc.documentId}>
-                  <td><span className={styles.idCode}>{doc.documentId}</span></td>
-                  <td>{doc.documentTitle}</td>
-                  <td>{doc.documentCode}</td>
+                  <td title={doc.documentId}><span className={styles.idCode}>{doc.documentId}</span></td>
+                  <td title={doc.documentTitle}>{doc.documentTitle}</td>
+                  <td title={doc.documentCode}>{doc.documentCode}</td>
                   <td>{doc.version}</td>
                   <td>
                     <span className={`${styles.badge} ${statusClass(doc.status)}`}>
@@ -134,9 +134,9 @@ export default function DocumentList({ refreshKey, onView }: Props) {
                   </td>
                   <td>{doc.sourcePlatform}</td>
                   <td><span className={styles.pathText} title={doc.storagePath}>{doc.storagePath}</span></td>
-                  <td>
+                  <td className={styles.actionCell}>
                     <button className={styles.viewBtn} onClick={() => onView(doc.documentId)}>
-                      View
+                      View →
                     </button>
                   </td>
                 </tr>

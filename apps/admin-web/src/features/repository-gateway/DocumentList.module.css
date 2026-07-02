@@ -3,6 +3,8 @@
   border: 1px solid #e5e7eb;
   border-radius: 10px;
   padding: 1.5rem;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .cardTitle {
@@ -14,8 +16,8 @@
 
 .filterGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 0.65rem;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.6rem;
   margin-bottom: 1rem;
 }
 
@@ -72,12 +74,16 @@
 
 .tableWrap {
   overflow-x: auto;
+  /* Prevent table from pushing the card wider than its container */
+  max-width: 100%;
 }
 
 .table {
   width: 100%;
+  min-width: 600px;
   border-collapse: collapse;
   font-size: 0.85rem;
+  table-layout: fixed;
 }
 
 .table th {
@@ -85,19 +91,34 @@
   padding: 0.6rem 0.75rem;
   background: #f9fafb;
   border-bottom: 2px solid #e5e7eb;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: #374151;
   white-space: nowrap;
+  overflow: hidden;
 }
+
+/* Column widths */
+.table th:nth-child(1) { width: 22%; }  /* Document ID */
+.table th:nth-child(2) { width: 18%; }  /* Title */
+.table th:nth-child(3) { width: 12%; }  /* Code */
+.table th:nth-child(4) { width: 7%; }   /* Version */
+.table th:nth-child(5) { width: 9%; }   /* Status */
+.table th:nth-child(6) { width: 9%; }   /* Source */
+.table th:nth-child(7) { width: 15%; }  /* Storage Path */
+.table th:nth-child(8) { width: 8%; }   /* Action */
 
 .table td {
   padding: 0.6rem 0.75rem;
   border-bottom: 1px solid #f0f0f0;
   color: #374151;
   vertical-align: middle;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 0; /* required for text-overflow to work in table-layout: fixed */
 }
 
 .table tr:last-child td { border-bottom: none; }
@@ -125,26 +146,38 @@
 }
 
 .pathText {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   color: #9ca3af;
   font-family: 'SF Mono', Consolas, monospace;
-  max-width: 260px;
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.pathText:hover {
+  color: #6b7280;
+}
+
+.actionCell {
+  overflow: visible !important;
   white-space: nowrap;
 }
 
 .viewBtn {
-  padding: 0.3rem 0.7rem;
-  background: #eff6ff;
-  color: #2563eb;
-  border: 1px solid #bfdbfe;
+  padding: 0.35rem 0.75rem;
+  background: #2563eb;
+  color: #fff;
+  border: none;
   border-radius: 5px;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.15s;
 }
 
-.viewBtn:hover { background: #dbeafe; }
+.viewBtn:hover { background: #1d4ed8; }
 
 .empty {
   text-align: center;
