@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateRepositoryDocumentDto } from './dto/create-repository-document.dto';
 import { UpdateRepositoryDocumentDto } from './dto/update-repository-document.dto';
 import { RepositoryDocument } from './models/repository-document.model';
@@ -12,22 +12,20 @@ export class RepositoryGatewayService {
   create(dto: CreateRepositoryDocumentDto): {
     message: string;
     document: Partial<RepositoryDocument>;
-    validationErrors?: string[];
   } {
     const validation = validateCreateDocument(dto);
 
     if (!validation.valid) {
-      return {
+      throw new BadRequestException({
         message: 'Validation failed — document not created',
-        document: dto,
-        validationErrors: validation.errors,
-      };
+        errors: validation.errors,
+      });
     }
 
-    const storagePath =
-      dto.status === 'approved' ? generateStoragePath(dto) : null;
+    const isApproved = dto.status === 'approved';
+    const storagePath = isApproved ? generateStoragePath(dto) : null;
 
-    const placeholder: Partial<RepositoryDocument> = {
+    const document: Partial<RepositoryDocument> = {
       id: 'placeholder-id',
       ...dto,
       storagePath,
@@ -38,13 +36,11 @@ export class RepositoryGatewayService {
       updatedAt: new Date().toISOString(),
     };
 
-    return {
-      message:
-        dto.status === 'approved'
-          ? 'Document accepted — storage pending implementation'
-          : 'Document draft created — storage pending implementation',
-      document: placeholder,
-    };
+    const message = isApproved
+      ? `Document accepted — official storagePath generated. Persistence pending implementation.`
+      : `Document submitted with status "${dto.status}" — document remains outside the official repository until approved.`;
+
+    return { message, document };
   }
 
   findAll(): { message: string; documents: RepositoryDocument[] } {
