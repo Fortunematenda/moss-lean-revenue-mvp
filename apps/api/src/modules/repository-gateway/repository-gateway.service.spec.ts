@@ -1,12 +1,15 @@
-import { BadRequestException, ConflictException } from '@nestjs/common';
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { RepositoryGatewayService } from './repository-gateway.service';
 import { RepositoryStorageService } from './services/repository-storage.service';
 import { CreateRepositoryDocumentDto } from './dto/create-repository-document.dto';
+import { DocumentMetadata } from './models/repository-document.model';
 
 jest.mock('./services/repository-storage.service');
 
 const mockStorageService = {
   writeApprovedDocument: jest.fn(),
+  listDocuments: jest.fn(),
+  findDocumentById: jest.fn(),
 };
 
 const baseApprovedDto: CreateRepositoryDocumentDto = {
@@ -55,6 +58,7 @@ describe('RepositoryGatewayService', () => {
   describe('create — approved document', () => {
     it('calls storageService.writeApprovedDocument for approved docs', () => {
       mockStorageService.writeApprovedDocument.mockReturnValue({
+        documentId: 'MOSS-CAT-901-SPEC-001__v1.0',
         storagePath: 'storage/repository/.../v1.0/',
         documentPath: 'storage/repository/.../v1.0/document.md',
         metadataPath: 'storage/repository/.../v1.0/metadata.json',
@@ -67,6 +71,7 @@ describe('RepositoryGatewayService', () => {
 
     it('returns storedFiles with document and metadata paths', () => {
       mockStorageService.writeApprovedDocument.mockReturnValue({
+        documentId: 'MOSS-CAT-901-SPEC-001__v1.0',
         storagePath: 'storage/repository/.../v1.0/',
         documentPath: 'storage/repository/.../v1.0/document.md',
         metadataPath: 'storage/repository/.../v1.0/metadata.json',
@@ -81,6 +86,7 @@ describe('RepositoryGatewayService', () => {
 
     it('returns a storagePath on the document', () => {
       mockStorageService.writeApprovedDocument.mockReturnValue({
+        documentId: 'MOSS-CAT-901-SPEC-001__v1.0',
         storagePath: 'storage/repository/.../v1.0/',
         documentPath: 'storage/repository/.../v1.0/document.md',
         metadataPath: 'storage/repository/.../v1.0/metadata.json',
@@ -94,6 +100,7 @@ describe('RepositoryGatewayService', () => {
 
     it('message confirms document was written to local repository', () => {
       mockStorageService.writeApprovedDocument.mockReturnValue({
+        documentId: 'MOSS-CAT-901-SPEC-001__v1.0',
         storagePath: 'storage/repository/.../v1.0/',
         documentPath: 'storage/repository/.../v1.0/document.md',
         metadataPath: 'storage/repository/.../v1.0/metadata.json',
@@ -108,6 +115,19 @@ describe('RepositoryGatewayService', () => {
       const dto = { ...baseApprovedDto, documentContent: undefined };
 
       expect(() => service.create(dto)).toThrow(BadRequestException);
+    });
+
+    it('returns documentId in the response', () => {
+      mockStorageService.writeApprovedDocument.mockReturnValue({
+        documentId: 'MOSS-CAT-901-SPEC-001__v1.0',
+        storagePath: 'storage/repository/.../v1.0/',
+        documentPath: 'storage/repository/.../v1.0/document.md',
+        metadataPath: 'storage/repository/.../v1.0/metadata.json',
+      });
+
+      const result = service.create(baseApprovedDto);
+
+      expect(result.document.documentId).toBe('MOSS-CAT-901-SPEC-001__v1.0');
     });
 
     it('propagates ConflictException from storage service', () => {
@@ -152,6 +172,126 @@ describe('RepositoryGatewayService', () => {
       service.create(reviewDto);
 
       expect(mockStorageService.writeApprovedDocument).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('findAll', () => {
+    const sampleMetadata: DocumentMetadata = {
+      documentId: 'MOSS-CAT-901-SPEC-001__v1.0',
+      documentTitle: 'Revenue Generation MVP Spec',
+      documentCode: 'MOSS-CAT-901-SPEC-001',
+      projectName: 'MOSS Lean Revenue MVP',
+      clientName: 'MOSS Internal',
+      moduleCode: 'MOSS-CAT',
+      moduleName: 'MOSS Categorisation Module',
+      subModuleCode: '901',
+      subModuleName: 'Revenue Generation',
+      chapterCode: 'revenue-generation-mvp',
+      chapterName: 'Revenue Generation MVP',
+      documentType: 'specification',
+      version: 'v1.0',
+      status: 'approved',
+      sourcePlatform: 'chatgpt',
+      createdBy: 'John Smith',
+      approvedBy: 'Jane Doe',
+      dateCreated: '2026-07-02',
+      dateApproved: '2026-07-02',
+      tags: ['revenue', 'spec'],
+      summary: 'MVP scope definition.',
+      storagePath: 'storage/repository/.../v1.0/',
+      createdAt: '2026-07-02T00:00:00.000Z',
+    };
+
+    it('returns documents from storage service', () => {
+      mockStorageService.listDocuments.mockReturnValue([sampleMetadata]);
+
+      const result = service.findAll();
+
+      expect(result.documents).toHaveLength(1);
+      expect(result.total).toBe(1);
+    });
+
+    it('passes filters to storage service', () => {
+      mockStorageService.listDocuments.mockReturnValue([sampleMetadata]);
+
+      service.findAll({ moduleCode: 'MOSS-CAT' });
+
+      expect(mockStorageService.listDocuments).toHaveBeenCalledWith({ moduleCode: 'MOSS-CAT' });
+    });
+
+    it('returns empty array when no documents stored', () => {
+      mockStorageService.listDocuments.mockReturnValue([]);
+
+      const result = service.findAll();
+
+      expect(result.documents).toHaveLength(0);
+      expect(result.total).toBe(0);
+    });
+
+    it('draft documents do not appear (storage only contains approved)', () => {
+      mockStorageService.listDocuments.mockReturnValue([]);
+
+      const result = service.findAll();
+
+      expect(result.documents.some((d) => d.status === 'draft')).toBe(false);
+    });
+  });
+
+  describe('findOne', () => {
+    const sampleMetadata: DocumentMetadata = {
+      documentId: 'MOSS-CAT-901-SPEC-001__v1.0',
+      documentTitle: 'Revenue Generation MVP Spec',
+      documentCode: 'MOSS-CAT-901-SPEC-001',
+      projectName: 'MOSS Lean Revenue MVP',
+      clientName: 'MOSS Internal',
+      moduleCode: 'MOSS-CAT',
+      moduleName: 'MOSS Categorisation Module',
+      subModuleCode: '901',
+      subModuleName: 'Revenue Generation',
+      chapterCode: 'revenue-generation-mvp',
+      chapterName: 'Revenue Generation MVP',
+      documentType: 'specification',
+      version: 'v1.0',
+      status: 'approved',
+      sourcePlatform: 'chatgpt',
+      createdBy: 'John Smith',
+      approvedBy: 'Jane Doe',
+      dateCreated: '2026-07-02',
+      dateApproved: '2026-07-02',
+      tags: ['revenue', 'spec'],
+      summary: 'MVP scope definition.',
+      storagePath: 'storage/repository/.../v1.0/',
+      createdAt: '2026-07-02T00:00:00.000Z',
+    };
+
+    it('returns document for valid documentId', () => {
+      mockStorageService.findDocumentById.mockReturnValue(sampleMetadata);
+
+      const result = service.findOne('MOSS-CAT-901-SPEC-001__v1.0');
+
+      expect(result.document.documentId).toBe('MOSS-CAT-901-SPEC-001__v1.0');
+    });
+
+    it('passes includeContent flag to storage service', () => {
+      mockStorageService.findDocumentById.mockReturnValue({
+        ...sampleMetadata,
+        documentContent: '## Content',
+      });
+
+      service.findOne('MOSS-CAT-901-SPEC-001__v1.0', true);
+
+      expect(mockStorageService.findDocumentById).toHaveBeenCalledWith(
+        'MOSS-CAT-901-SPEC-001__v1.0',
+        true,
+      );
+    });
+
+    it('propagates NotFoundException for unknown documentId', () => {
+      mockStorageService.findDocumentById.mockImplementation(() => {
+        throw new NotFoundException('Document not found: INVALID');
+      });
+
+      expect(() => service.findOne('INVALID')).toThrow(NotFoundException);
     });
   });
 

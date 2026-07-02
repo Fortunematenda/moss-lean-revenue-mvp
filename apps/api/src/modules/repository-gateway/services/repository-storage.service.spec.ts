@@ -1,8 +1,9 @@
-import { ConflictException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import * as fs from 'fs';
 import * as path from 'path';
 import { RepositoryStorageService } from './repository-storage.service';
 import { CreateRepositoryDocumentDto } from '../dto/create-repository-document.dto';
+import { DocumentMetadata } from '../models/repository-document.model';
 
 jest.mock('fs');
 
@@ -35,8 +36,33 @@ const approvedDto: CreateRepositoryDocumentDto = {
 const LOGICAL_STORAGE_PATH =
   'storage/repository/physical-risk/moss/modules/MOSS-CAT/901/revenue-generation-mvp/specification/v1.0/';
 
-// Absolute test storage root — resolved from monorepo root (cwd = apps/api in Jest)
 const TEST_STORAGE_ROOT = path.resolve(process.cwd(), '../../test-storage-tmp');
+
+const sampleMetadata: DocumentMetadata = {
+  documentId: 'MOSS-CAT-901-SPEC-001__v1.0',
+  documentTitle: 'Revenue Generation MVP Spec',
+  documentCode: 'MOSS-CAT-901-SPEC-001',
+  projectName: 'MOSS Lean Revenue MVP',
+  clientName: 'MOSS Internal',
+  moduleCode: 'MOSS-CAT',
+  moduleName: 'MOSS Categorisation Module',
+  subModuleCode: '901',
+  subModuleName: 'Revenue Generation',
+  chapterCode: 'revenue-generation-mvp',
+  chapterName: 'Revenue Generation MVP',
+  documentType: 'specification',
+  version: 'v1.0',
+  status: 'approved',
+  sourcePlatform: 'chatgpt',
+  createdBy: 'John Smith',
+  approvedBy: 'Jane Doe',
+  dateCreated: '2026-07-02',
+  dateApproved: '2026-07-02',
+  tags: ['revenue', 'spec'],
+  summary: 'MVP scope definition.',
+  storagePath: LOGICAL_STORAGE_PATH,
+  createdAt: '2026-07-02T00:00:00.000Z',
+};
 
 describe('RepositoryStorageService', () => {
   let service: RepositoryStorageService;
@@ -76,6 +102,32 @@ describe('RepositoryStorageService', () => {
       expect(createdPath).toContain('MOSS-CAT');
       expect(createdPath).toContain('901');
       expect(createdPath).toContain('v1.0');
+    });
+  });
+
+  describe('writeApprovedDocument — documentId', () => {
+    it('returns a documentId in the format documentCode__version', () => {
+      mockFs.existsSync.mockReturnValue(false);
+      mockFs.mkdirSync.mockReturnValue(undefined);
+      mockFs.writeFileSync.mockReturnValue(undefined);
+
+      const result = service.writeApprovedDocument(approvedDto, LOGICAL_STORAGE_PATH);
+
+      expect(result.documentId).toBe('MOSS-CAT-901-SPEC-001__v1.0');
+    });
+
+    it('includes documentId in metadata.json', () => {
+      mockFs.existsSync.mockReturnValue(false);
+      mockFs.mkdirSync.mockReturnValue(undefined);
+      mockFs.writeFileSync.mockReturnValue(undefined);
+
+      service.writeApprovedDocument(approvedDto, LOGICAL_STORAGE_PATH);
+
+      const jsonCall = mockFs.writeFileSync.mock.calls.find((c) =>
+        String(c[0]).endsWith('metadata.json'),
+      );
+      const parsed = JSON.parse(String(jsonCall![1]));
+      expect(parsed.documentId).toBe('MOSS-CAT-901-SPEC-001__v1.0');
     });
   });
 
@@ -129,7 +181,6 @@ describe('RepositoryStorageService', () => {
       const jsonCall = mockFs.writeFileSync.mock.calls.find((c) =>
         String(c[0]).endsWith('metadata.json'),
       );
-      expect(jsonCall).toBeDefined();
       const parsed = JSON.parse(String(jsonCall![1]));
       expect(parsed.storagePath).toBe(LOGICAL_STORAGE_PATH);
       expect(parsed.documentTitle).toBe(approvedDto.documentTitle);
@@ -168,6 +219,148 @@ describe('RepositoryStorageService', () => {
       }
 
       expect(mockFs.writeFileSync).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('listDocuments', () => {
+    it('returns an empty array when the storage root does not exist', () => {
+      mockFs.existsSync.mockReturnValue(false);
+
+      const result = service.listDocuments();
+
+      expect(result).toEqual([]);
+    });
+
+    it('returns parsed metadata from all metadata.json files', () => {
+      mockFs.existsSync.mockReturnValue(true);
+      mockFs.readdirSync.mockReturnValue([
+        { name: 'metadata.json', isDirectory: () => false } as unknown as fs.Dirent,
+      ]);
+      mockFs.readFileSync.mockReturnValue(JSON.stringify(sampleMetadata));
+
+      const result = service.listDocuments();
+
+      expect(result).toHaveLength(1);
+      expect(result[0].documentId).toBe('MOSS-CAT-901-SPEC-001__v1.0');
+    });
+
+    it('skips files that cannot be parsed', () => {
+      mockFs.existsSync.mockReturnValue(true);
+      mockFs.readdirSync.mockReturnValue([
+        { name: 'metadata.json', isDirectory: () => false } as unknown as fs.Dirent,
+      ]);
+      mockFs.readFileSync.mockReturnValue('NOT VALID JSON');
+
+      const result = service.listDocuments();
+
+      expect(result).toHaveLength(0);
+    });
+  });
+
+  describe('findDocumentById', () => {
+    it('returns document metadata when documentId matches', () => {
+      mockFs.existsSync.mockReturnValue(true);
+      mockFs.readdirSync.mockReturnValue([
+        { name: 'metadata.json', isDirectory: () => false } as unknown as fs.Dirent,
+      ]);
+      mockFs.readFileSync.mockReturnValue(JSON.stringify(sampleMetadata));
+
+      const result = service.findDocumentById('MOSS-CAT-901-SPEC-001__v1.0');
+
+      expect(result.documentId).toBe('MOSS-CAT-901-SPEC-001__v1.0');
+      expect(result.documentTitle).toBe('Revenue Generation MVP Spec');
+    });
+
+    it('throws NotFoundException when documentId does not exist', () => {
+      mockFs.existsSync.mockReturnValue(true);
+      mockFs.readdirSync.mockReturnValue([
+        { name: 'metadata.json', isDirectory: () => false } as unknown as fs.Dirent,
+      ]);
+      mockFs.readFileSync.mockReturnValue(JSON.stringify(sampleMetadata));
+
+      expect(() => service.findDocumentById('INVALID-ID')).toThrow(NotFoundException);
+    });
+
+    it('includes documentContent when includeContent is true', () => {
+      mockFs.existsSync.mockReturnValue(true);
+      mockFs.readdirSync.mockReturnValue([
+        { name: 'metadata.json', isDirectory: () => false } as unknown as fs.Dirent,
+      ]);
+      mockFs.readFileSync
+        .mockReturnValueOnce(JSON.stringify(sampleMetadata))
+        .mockReturnValueOnce('## Introduction\n\nContent here');
+
+      const result = service.findDocumentById('MOSS-CAT-901-SPEC-001__v1.0', true);
+
+      expect(result.documentContent).toContain('## Introduction');
+    });
+
+    it('does not include documentContent when includeContent is false', () => {
+      mockFs.existsSync.mockReturnValue(true);
+      mockFs.readdirSync.mockReturnValue([
+        { name: 'metadata.json', isDirectory: () => false } as unknown as fs.Dirent,
+      ]);
+      mockFs.readFileSync.mockReturnValue(JSON.stringify(sampleMetadata));
+
+      const result = service.findDocumentById('MOSS-CAT-901-SPEC-001__v1.0', false);
+
+      expect(result.documentContent).toBeUndefined();
+    });
+  });
+
+  describe('applyDocumentFilters', () => {
+    const doc2: DocumentMetadata = {
+      ...sampleMetadata,
+      documentId: 'MOSS-CAT-901-GUIDE-001__v1.0',
+      documentTitle: 'Risk Assessment Guide',
+      documentCode: 'MOSS-CAT-901-GUIDE-001',
+      documentType: 'guide',
+      moduleCode: 'MOSS-HAZ',
+      tags: ['risk', 'assessment'],
+    };
+
+    const docs = [sampleMetadata, doc2];
+
+    it('filters by documentCode (exact match)', () => {
+      const result = service.applyDocumentFilters(docs, {
+        documentCode: 'MOSS-CAT-901-SPEC-001',
+      });
+      expect(result).toHaveLength(1);
+      expect(result[0].documentCode).toBe('MOSS-CAT-901-SPEC-001');
+    });
+
+    it('filters by documentTitle (case-insensitive partial match)', () => {
+      const result = service.applyDocumentFilters(docs, { documentTitle: 'risk' });
+      expect(result).toHaveLength(1);
+      expect(result[0].documentTitle).toBe('Risk Assessment Guide');
+    });
+
+    it('filters by moduleCode', () => {
+      const result = service.applyDocumentFilters(docs, { moduleCode: 'MOSS-HAZ' });
+      expect(result).toHaveLength(1);
+      expect(result[0].moduleCode).toBe('MOSS-HAZ');
+    });
+
+    it('filters by documentType', () => {
+      const result = service.applyDocumentFilters(docs, { documentType: 'guide' });
+      expect(result).toHaveLength(1);
+      expect(result[0].documentType).toBe('guide');
+    });
+
+    it('filters by tag', () => {
+      const result = service.applyDocumentFilters(docs, { tag: 'assessment' });
+      expect(result).toHaveLength(1);
+      expect(result[0].documentId).toBe('MOSS-CAT-901-GUIDE-001__v1.0');
+    });
+
+    it('returns all documents when no filters are applied', () => {
+      const result = service.applyDocumentFilters(docs, {});
+      expect(result).toHaveLength(2);
+    });
+
+    it('returns empty array when no documents match', () => {
+      const result = service.applyDocumentFilters(docs, { documentCode: 'NONEXISTENT' });
+      expect(result).toHaveLength(0);
     });
   });
 });

@@ -1,9 +1,12 @@
-import { ConflictException, Injectable, Logger } from '@nestjs/common';
+import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import * as fs from 'fs';
 import * as path from 'path';
 import { CreateRepositoryDocumentDto } from '../dto/create-repository-document.dto';
+import { DocumentFilterDto } from '../dto/document-filter.dto';
+import { DocumentMetadata, generateDocumentId } from '../models/repository-document.model';
 
 export interface StorageWriteResult {
+  documentId: string;
   storagePath: string;
   documentPath: string;
   metadataPath: string;
@@ -49,6 +52,8 @@ export class RepositoryStorageService {
       });
     }
 
+    const documentId = generateDocumentId(dto.documentCode, dto.version);
+
     this.logger.log(`Creating storage folder: ${absoluteFolderPath}`);
     fs.mkdirSync(absoluteFolderPath, { recursive: true });
 
@@ -56,7 +61,7 @@ export class RepositoryStorageService {
     const metadataPath = path.join(absoluteFolderPath, 'metadata.json');
 
     const markdownContent = this.buildMarkdown(dto, storagePath);
-    const metadataContent = this.buildMetadata(dto, storagePath);
+    const metadataContent = this.buildMetadata(dto, storagePath, documentId);
 
     fs.writeFileSync(documentPath, markdownContent, 'utf-8');
     fs.writeFileSync(metadataPath, JSON.stringify(metadataContent, null, 2), 'utf-8');
@@ -64,10 +69,90 @@ export class RepositoryStorageService {
     this.logger.log(`Written document.md and metadata.json to: ${absoluteFolderPath}`);
 
     return {
+      documentId,
       storagePath,
       documentPath: path.join(storagePath, 'document.md'),
       metadataPath: path.join(storagePath, 'metadata.json'),
     };
+  }
+
+  listMetadataFiles(): string[] {
+    const root = resolveRepositoryRoot();
+    if (!fs.existsSync(root)) {
+      return [];
+    }
+    const results: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const fullPath = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          walk(fullPath);
+        } else if (entry.name === 'metadata.json') {
+          results.push(fullPath);
+        }
+      }
+    };
+    walk(root);
+    return results;
+  }
+
+  listDocuments(filters?: DocumentFilterDto): DocumentMetadata[] {
+    const metadataFiles = this.listMetadataFiles();
+    const documents: DocumentMetadata[] = [];
+    for (const filePath of metadataFiles) {
+      try {
+        const raw = fs.readFileSync(filePath, 'utf-8');
+        const meta = JSON.parse(raw) as DocumentMetadata;
+        documents.push(meta);
+      } catch {
+        this.logger.warn(`Could not parse metadata file: ${filePath}`);
+      }
+    }
+    return filters ? this.applyDocumentFilters(documents, filters) : documents;
+  }
+
+  findDocumentById(documentId: string, includeContent = false): DocumentMetadata {
+    const all = this.listDocuments();
+    const found = all.find((d) => d.documentId === documentId);
+    if (!found) {
+      throw new NotFoundException(`Document not found: ${documentId}`);
+    }
+    if (includeContent) {
+      return { ...found, documentContent: this.readDocumentContent(found.storagePath) };
+    }
+    return found;
+  }
+
+  readDocumentContent(storagePath: string): string {
+    const LOGICAL_PREFIX = 'storage/repository/';
+    const subPath = storagePath.startsWith(LOGICAL_PREFIX)
+      ? storagePath.slice(LOGICAL_PREFIX.length)
+      : storagePath;
+    const absolutePath = path.resolve(resolveRepositoryRoot(), subPath, 'document.md');
+    if (!fs.existsSync(absolutePath)) {
+      return '';
+    }
+    return fs.readFileSync(absolutePath, 'utf-8');
+  }
+
+  applyDocumentFilters(
+    documents: DocumentMetadata[],
+    filters: DocumentFilterDto,
+  ): DocumentMetadata[] {
+    return documents.filter((doc) => {
+      if (filters.documentCode && doc.documentCode !== filters.documentCode) return false;
+      if (filters.documentTitle &&
+        !doc.documentTitle.toLowerCase().includes(filters.documentTitle.toLowerCase())) return false;
+      if (filters.moduleCode && doc.moduleCode !== filters.moduleCode) return false;
+      if (filters.subModuleCode && doc.subModuleCode !== filters.subModuleCode) return false;
+      if (filters.chapterCode && doc.chapterCode !== filters.chapterCode) return false;
+      if (filters.documentType && doc.documentType !== filters.documentType) return false;
+      if (filters.version && doc.version !== filters.version) return false;
+      if (filters.sourcePlatform && doc.sourcePlatform !== filters.sourcePlatform) return false;
+      if (filters.status && doc.status !== filters.status) return false;
+      if (filters.tag && !doc.tags.includes(filters.tag)) return false;
+      return true;
+    });
   }
 
   private buildMarkdown(dto: CreateRepositoryDocumentDto, storagePath: string): string {
@@ -104,8 +189,10 @@ export class RepositoryStorageService {
   private buildMetadata(
     dto: CreateRepositoryDocumentDto,
     storagePath: string,
+    documentId: string,
   ): Record<string, unknown> {
     return {
+      documentId,
       documentTitle: dto.documentTitle,
       documentCode: dto.documentCode,
       projectName: dto.projectName,
@@ -131,3 +218,4 @@ export class RepositoryStorageService {
     };
   }
 }
+

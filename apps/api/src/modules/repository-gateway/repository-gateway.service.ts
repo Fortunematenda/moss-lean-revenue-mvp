@@ -1,12 +1,13 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { CreateRepositoryDocumentDto } from './dto/create-repository-document.dto';
 import { UpdateRepositoryDocumentDto } from './dto/update-repository-document.dto';
-import { RepositoryDocument } from './models/repository-document.model';
+import { DocumentMetadata, RepositoryDocument } from './models/repository-document.model';
 import {
   validateCreateDocument,
   generateStoragePath,
 } from './validators/repository-document.validator';
 import { RepositoryStorageService } from './services/repository-storage.service';
+import { DocumentFilterDto } from './dto/document-filter.dto';
 
 @Injectable()
 export class RepositoryGatewayService {
@@ -14,7 +15,7 @@ export class RepositoryGatewayService {
 
   create(dto: CreateRepositoryDocumentDto): {
     message: string;
-    document: Partial<RepositoryDocument>;
+    document: Partial<RepositoryDocument> & { documentId?: string };
     storedFiles?: { documentPath: string; metadataPath: string };
   } {
     const validation = validateCreateDocument(dto);
@@ -30,17 +31,20 @@ export class RepositoryGatewayService {
     const storagePath = isApproved ? generateStoragePath(dto) : null;
 
     let storedFiles: { documentPath: string; metadataPath: string } | undefined;
+    let documentId: string | undefined;
 
     if (isApproved) {
       const result = this.storageService.writeApprovedDocument(dto, storagePath!);
+      documentId = result.documentId;
       storedFiles = {
         documentPath: result.documentPath,
         metadataPath: result.metadataPath,
       };
     }
 
-    const document: Partial<RepositoryDocument> = {
-      id: 'placeholder-id',
+    const document = {
+      id: documentId ?? 'draft-placeholder',
+      documentId,
       ...dto,
       storagePath,
       content: dto.documentContent ?? dto.content ?? null,
@@ -57,17 +61,20 @@ export class RepositoryGatewayService {
     return { message, document, storedFiles };
   }
 
-  findAll(): { message: string; documents: RepositoryDocument[] } {
+  findAll(filters?: DocumentFilterDto): { message: string; documents: DocumentMetadata[]; total: number } {
+    const documents = this.storageService.listDocuments(filters);
     return {
-      message: 'Document retrieval pending implementation',
-      documents: [],
+      message: `Found ${documents.length} document(s) in the repository`,
+      documents,
+      total: documents.length,
     };
   }
 
-  findOne(id: string): { message: string; document: null } {
+  findOne(id: string, includeContent = false): { message: string; document: DocumentMetadata } {
+    const document = this.storageService.findDocumentById(id, includeContent);
     return {
-      message: `Document retrieval for id ${id} pending implementation`,
-      document: null,
+      message: `Document retrieved: ${id}`,
+      document,
     };
   }
 

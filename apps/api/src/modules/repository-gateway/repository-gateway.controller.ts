@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Param, Post, Put } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { RepositoryGatewayService } from './repository-gateway.service';
 import { CreateRepositoryDocumentDto } from './dto/create-repository-document.dto';
 import { UpdateRepositoryDocumentDto } from './dto/update-repository-document.dto';
+import { DocumentFilterDto } from './dto/document-filter.dto';
 import { apiResponse } from '../../shared/api-response';
 
 @Controller('repository-gateway')
@@ -20,14 +21,17 @@ export class RepositoryGatewayController {
   }
 
   @Get('documents')
-  findAll() {
-    const result = this.repositoryGatewayService.findAll();
+  findAll(@Query() filters: DocumentFilterDto) {
+    const result = this.repositoryGatewayService.findAll(filters);
     return apiResponse(result, result.message);
   }
 
   @Get('documents/:id')
-  findOne(@Param('id') id: string) {
-    const result = this.repositoryGatewayService.findOne(id);
+  findOne(
+    @Param('id') id: string,
+    @Query('includeContent') includeContent?: string,
+  ) {
+    const result = this.repositoryGatewayService.findOne(id, includeContent === 'true');
     return apiResponse(result, result.message);
   }
 
